@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>VinylRemote · Hister-rock</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --bg-elev: #15171d;
+      --bg-card: #1b1e26;
+      --border: #262a36;
+      --border-strong: #353b4a;
+      --text: #f3f4f6;
+      --text-muted: #9aa2b1;
+      --text-dim: #667082;
+      --amber: #f5a524;
+      --amber-soft: rgba(245, 165, 36, 0.14);
+      --green: #1db954;
+      --green-soft: rgba(29, 185, 84, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --radius: 16px;
+      --radius-sm: 11px;
+      --nav-h: 66px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(245, 165, 36, 0.08), transparent 55%),
+        var(--bg);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 18px);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 13, 16, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(38, 42, 54, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #f5a524 0 5px, #111 6px 8px, #2b2f3a 9px 100%);
+      border: 1px solid #3c4252;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: -1px;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .mode-pill.spotify-on {
+      border-color: rgba(29, 185, 84, 0.5);
+      background: var(--green-soft);
+      color: #86efac;
+    }
+
+    .mode-pill.spotify-on .dot {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(29, 185, 84, 0.8);
+    }
+
+    .mode-pill.spotify-warn {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: var(--red-soft);
+      color: #fca5a5;
+    }
+
+    .mode-pill.spotify-warn .dot {
+      background: var(--red);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      padding: 14px 16px 8px;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view.active {
+      display: flex;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & panels */
+    .panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Pilot stage */
+    .stage-card {
+      background: linear-gradient(180deg, #171921 0%, #111319 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .card-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(245, 165, 36, 0.35);
+    }
+
+    .card-badge.idle {
+      background: #1f222c;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    /* Vinyl */
+    .vinyl-wrap {
+      position: relative;
+      width: 214px;
+      height: 214px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .vinyl-glow {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 165, 36, 0.22), transparent 68%);
+      filter: blur(12px);
+      opacity: 0.45;
+      transition: opacity 0.3s ease;
+    }
+
+    .vinyl-wrap.playing .vinyl-glow {
+      opacity: 1;
+      background: radial-gradient(circle, rgba(29, 185, 84, 0.28), rgba(245, 165, 36, 0.16) 45%, transparent 72%);
+    }
+
+    .vinyl {
+      position: relative;
+      width: 204px;
+      height: 204px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at 50% 50%,
+          #14151a 0px,
+          #14151a 2px,
+          #1d2028 3px,
+          #121318 4px
+        );
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 3px #232630;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: vinylSpin 3.6s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 20deg,
+        transparent 0deg,
+        rgba(255, 255, 255, 0.08) 28deg,
+        transparent 56deg,
+        transparent 180deg,
+        rgba(255, 255, 255, 0.06) 208deg,
+        transparent 240deg
+      );
+      pointer-events: none;
+    }
+
+    .vinyl-wrap.playing .vinyl {
+      animation-play-state: running;
+    }
+
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fbbf24, #d97706 75%, #92400e 100%);
+      border: 3px solid #111318;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #111318;
+      font-weight: 900;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.25);
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .vinyl-label .qmark {
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .vinyl-label .lbl-sub {
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .vinyl-spindle {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #0c0d10;
+      border: 2px solid #d1d5db;
+      z-index: 4;
+    }
+
+    .secret-heading {
+      text-align: center;
+    }
+
+    .secret-heading h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .secret-heading p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Revealed card */
+    .reveal-box {
+      width: 100%;
+      background: linear-gradient(145deg, #221d14 0%, #191c24 58%);
+      border: 1px solid rgba(245, 165, 36, 0.45);
+      border-radius: 18px;
+      padding: 18px 15px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      animation: popReveal 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+
+    @keyframes popReveal {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .reveal-year {
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--amber);
+      text-shadow: 0 4px 20px rgba(245, 165, 36, 0.25);
+    }
+
+    .reveal-artist {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .reveal-title {
+      font-size: 16px;
+      color: #d7dce6;
+      font-weight: 600;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cfd5e2;
+    }
+
+    .chip.easy { color: #86efac; border-color: rgba(134, 239, 172, 0.3); background: rgba(29, 185, 84, 0.12); }
+    .chip.med { color: #fcd34d; border-color: rgba(252, 211, 77, 0.3); background: rgba(245, 165, 36, 0.12); }
+    .chip.hard { color: #fca5a5; border-color: rgba(252, 165, 165, 0.3); background: rgba(239, 68, 68, 0.12); }
+
+    .reveal-note {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 7px 10px;
+      border-radius: 10px;
+      width: 100%;
+    }
+
+    .warn-inline {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: #fde68a;
+      background: rgba(245, 165, 36, 0.12);
+      border: 1px solid rgba(245, 165, 36, 0.3);
+      padding: 6px 9px;
+      border-radius: 9px;
+      width: 100%;
+    }
+
+    /* Progress bar */
+    .progress-area {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #232632;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber), #fbbf24);
+      border-radius: 999px;
+      transition: width 0.25s linear;
+    }
+
+    .progress-fill.sp {
+      background: linear-gradient(90deg, #169c46, var(--green));
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Transport controls */
+    .transport {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn-circle {
+      border: 1px solid var(--border-strong);
+      background: #1f222d;
+      color: var(--text);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-circle:active { transform: scale(0.93); }
+    .btn-circle:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-play {
+      width: 72px;
+      height: 72px;
+      border: none;
+      background: var(--amber);
+      color: #111318;
+      box-shadow: 0 8px 26px rgba(245, 165, 36, 0.35);
+      font-size: 26px;
+    }
+
+    .btn-play.sp {
+      background: var(--green);
+      color: #08120c;
+      box-shadow: 0 8px 26px rgba(29, 185, 84, 0.35);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-full { width: 100%; }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #121214;
+      border-color: transparent;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #07140b;
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 8px 11px;
+      font-size: 12.5px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      width: 100%;
+    }
+
+    /* Utility strip (volume + timer) */
+    .utility-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mini-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber);
+      height: 20px;
+      margin: 0;
+    }
+
+    .timer-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .timer-chip {
+      flex: 1;
+      border: 1px solid var(--border-strong);
+      background: #1e212b;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .timer-chip.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Forms */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 11px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      background: #0f1116;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--amber);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .hint strong { color: var(--text); }
+
+    .alert-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid var(--border-strong);
+      background: #1a1d26;
+      color: var(--text);
+    }
+
+    .alert-box.warn {
+      background: rgba(245, 165, 36, 0.1);
+      border-color: rgba(245, 165, 36, 0.35);
+      color: #fde68a;
+    }
+
+    .alert-box.err {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+
+    .alert-box.ok {
+      background: var(--green-soft);
+      border-color: rgba(29, 185, 84, 0.4);
+      color: #bbf7d0;
+    }
+
+    /* Segmented control */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0f1116;
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .seg button.active.sp-tab {
+      background: var(--green-soft);
+      color: #86efac;
+    }
+
+    /* Scanner */
+    .scanner-box {
+      width: 100%;
+      min-height: 250px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #090a0d;
+      border: 1px solid var(--border-strong);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qr-reader {
+      width: 100%;
+    }
+
+    #qr-reader video {
+      border-radius: 14px;
+      width: 100% !important;
+      object-fit: cover;
+    }
+
+    .scanner-placeholder {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-tile {
+      background: #101218;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* History list */
+    .hist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #12141b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+    }
+
+    .hist-year {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--amber);
+      min-width: 48px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hist-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hist-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hist-artist {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hist-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--nav-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(15, 17, 22, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn .ico {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--amber);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 32px;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background: var(--amber);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: #1f2430;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      max-width: min(92vw, 440px);
+      text-align: center;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.ok { border-color: rgba(29, 185, 84, 0.6); background: #102418; color: #bbf7d0; }
+    .toast.err { border-color: rgba(239, 68, 68, 0.6); background: #2a1215; color: #fecaca; }
+
+    .hidden { display: none !important; }
+    .stack { display: flex; flex-direction: column; gap: 9px; }
+    .copy-row { display: flex; gap: 7px; align-items: center; }
+    .copy-row input { flex: 1; }
+    .file-input-hidden { display: none; }
+    .divider { height: 1px; background: var(--border); margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div>
+          <div class="brand-title">VinylRemote</div>
+          <div class="brand-sub" id="deck-subtitle">Hister-rock · 400 utworów</div>
+        </div>
+      </div>
+      <button class="mode-pill" id="mode-pill" type="button" title="Przejdź do ustawień trybu">
+        <span class="dot"></span>
+        <span id="mode-pill-text">DEMO</span>
+      </button>
+    </header>
+
+    <!-- TAB 1: PILOT -->
+    <main class="view active" id="view-pilot">
+      <div class="stage-card">
+        <div class="status-strip">
+          <span class="card-badge idle" id="card-code-badge">BRAK KARTY</span>
+          <span id="playback-status">Gotowy do gry</span>
+        </div>
+
+        <!-- Secret Vinyl View (default) -->
+        <div id="secret-area" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;">
+          <div class="vinyl-wrap" id="vinyl-wrap">
+            <div class="vinyl-glow"></div>
+            <div class="vinyl" id="vinyl-disc">
+              <div class="vinyl-label">
+                <div class="qmark" id="vinyl-qmark">?</div>
+                <div class="lbl-sub" id="vinyl-lbl">TAJNY UTWÓR</div>
+              </div>
+              <div class="vinyl-spindle"></div>
+            </div>
+          </div>
+
+          <div class="secret-heading">
+            <h2 id="secret-title">Zeskanuj lub wylosuj kartę</h2>
+            <p id="secret-sub">Tytuł, wykonawca i rok są ukryte do odkrycia.</p>
+          </div>
+        </div>
+
+        <!-- Revealed Card View -->
+        <div id="reveal-area" class="reveal-box hidden">
+          <div style="display:flex;width:100%;justify-content:space-between;align-items:center;">
+            <span class="card-badge" id="rev-code">R-000</span>
+            <span class="chip" id="rev-decade">—</span>
+          </div>
+          <div class="reveal-year" id="rev-year">????</div>
+          <div class="reveal-artist" id="rev-artist">—</div>
+          <div class="reveal-title" id="rev-title">—</div>
+          <div class="chip-row" id="rev-chips"></div>
+          <div class="reveal-note hidden" id="rev-note"></div>
+          <div class="warn-inline hidden" id="rev-warn"></div>
+          <div class="btn-row" style="margin-top:6px;">
+            <a class="btn btn-green btn-sm" id="rev-open-spotify" href="#" target="_blank" rel="noopener">Otwórz w Spotify</a>
+            <button class="btn btn-sm" id="btn-hide-again" type="button">Ukryj ponownie</button>
+          </div>
+        </div>
+
+        <!-- Progress bar (no title/artist leaked!) -->
+        <div class="progress-area">
+          <div class="progress-track" id="progress-track" title="Kliknij, aby przewinąć">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="time-row">
+            <span id="time-cur">0:00</span>
+            <span id="time-dur">0:00</span>
+          </div>
+        </div>
+
+        <!-- Transport -->
+        <div class="transport">
+          <button class="btn-circle" id="btn-back15" type="button" disabled title="Cofnij 15 s">-15s</button>
+          <button class="btn-circle btn-play" id="btn-play" type="button" disabled title="Odtwórz / Pauza" aria-label="Odtwórz lub pauza">▶</button>
+          <button class="btn-circle" id="btn-fwd15" type="button" disabled title="Przewiń 15 s">+15s</button>
+        </div>
+
+        <!-- Main actions -->
+        <button class="btn btn-amber btn-full" id="btn-reveal" type="button" disabled>
+          👁 Odkryj kartę
+        </button>
+
+        <div class="btn-row">
+          <button class="btn" id="btn-go-scan" type="button">📷 Skanuj QR</button>
+          <button class="btn" id="btn-draw" type="button">🎲 Losuj kartę</button>
+        </div>
+      </div>
+
+      <!-- Volume + Timer -->
+      <div class="utility-grid">
+        <div class="mini-box">
+          <div class="mini-label">
+            <span>🔊 Głośność</span>
+            <span id="vol-label">75%</span>
+          </div>
+          <input type="range" id="vol-slider" min="0" max="100" value="75" />
+        </div>
+        <div class="mini-box">
+          <div class="mini-label">
+            <span>⏱ Minutnik rundy</span>
+            <span id="timer-display">Wył.</span>
+          </div>
+          <div class="timer-btns">
+            <button class="timer-chip" type="button" data-timer="30">30s</button>
+            <button class="timer-chip" type="button" data-timer="60">60s</button>
+            <button class="timer-chip" type="button" data-timer="0">Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spotify quick warning when active -->
+      <div class="alert-box warn hidden" id="pilot-spotify-banner"></div>
+    </main>
+
+    <!-- TAB 2: SKANER QR -->
+    <section class="view" id="view-scan">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Skaner kodów QR</span>
+          <span id="scan-lib-status" style="font-size:11px;font-weight:600;color:var(--text-dim);"></span>
+        </div>
+
+        <div class="scanner-box" id="scanner-box">
+          <div id="qr-reader"></div>
+          <div class="scanner-placeholder" id="scanner-placeholder">
+            Kamera jest wyłączona.<br/>Kliknij przycisk poniżej, aby zeskanować kartę.
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:11px;">
+          <button class="btn btn-amber" id="btn-cam-start" type="button">▶ Włącz kamerę</button>
+          <button class="btn" id="btn-cam-stop" type="button" disabled>⏹ Wyłącz</button>
+        </div>
+
+        <p class="hint" style="margin:10px 0 0;">
+          Obsługuje linki <strong>open.spotify.com/track/...</strong>, <strong>open.spotify.com/search/...</strong> (z Twoich kart v3), <strong>spotify:track:...</strong> oraz kody kart np. <strong>R-002</strong>.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Ręczne wpisanie kodu lub linku</div>
+        <div class="field">
+          <label for="manual-input">Link Spotify, URI albo kod karty (np. R-002)</label>
+          <input type="text" id="manual-input" placeholder="R-002 lub https://open.spotify.com/..." autocomplete="off" />
+        </div>
+        <button class="btn btn-full" id="btn-manual-go" type="button">▶ Załaduj i odtwórz ukryty utwór</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: BAZA & SPOTIFY -->
+    <section class="view" id="view-settings">
+      <div class="panel">
+        <div class="panel-title">Tryb odtwarzania</div>
+        <div class="seg" role="tablist">
+          <button type="button" id="seg-demo" class="active">🎹 Tryb DEMO</button>
+          <button type="button" id="seg-spotify">🎧 Spotify Connect</button>
+        </div>
+        <p class="hint" id="mode-desc" style="margin:10px 0 0;">
+          <strong>Tryb DEMO</strong> działa od razu bez internetu i konta Spotify — gra rockowy riff z syntezatora (Web Audio API), żeby przetestować karty, losowanie i odkrywanie.
+        </p>
+      </div>
+
+      <!-- Spotify Config Panel -->
+      <div class="panel hidden" id="spotify-panel">
+        <div class="panel-title">
+          <span>Połączenie ze Spotify</span>
+          <span id="sp-auth-badge" class="chip">Niepołączony</span>
+        </div>
+
+        <div class="alert-box warn" style="margin-bottom:11px;">
+          <strong>Uwaga na spoilery:</strong> ekran aplikacji nic nie pokaże, ale oficjalna aplikacja Spotify działająca w tle i tak wyświetli tytuł na ekranie blokady telefonu i pasku powiadomień. Najlepiej odpalić Spotify na drugim urządzeniu przy głośniku albo z wyłączonymi powiadomieniami.
+        </div>
+
+        <div class="field">
+          <label for="sp-client-id">Spotify Client ID (z panelu Developer Dashboard)</label>
+          <input type="text" id="sp-client-id" class="mono" placeholder="np. a1b2c3d4e5f6..." autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="field">
+          <label for="sp-redirect-uri">Redirect URI (wklej dokładnie ten adres w panelu Spotify)</label>
+          <div class="copy-row">
+            <input type="url" id="sp-redirect-uri" class="mono" spellcheck="false" />
+            <button class="btn btn-sm" id="btn-copy-uri" type="button">Kopiuj</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-green" id="btn-sp-login" type="button">Połącz ze Spotify</button>
+          <button class="btn btn-danger" id="btn-sp-logout" type="button" disabled>Rozłącz</button>
+        </div>
+
+        <div class="divider" style="margin:14px 0;"></div>
+
+        <div class="field">
+          <label for="sp-device-select">Aktywne urządzenie Spotify Connect</label>
+          <div class="copy-row">
+            <select id="sp-device-select">
+              <option value="">Automatycznie (aktywne urządzenie)</option>
+            </select>
+            <button class="btn btn-sm" id="btn-refresh-devices" type="button">↻</button>
+          </div>
+          <span class="hint">Otwórz aplikację Spotify, włącz dowolny utwór na 1 sekundę i zapauzuj — dopiero wtedy pojawi się na liście urządzeń.</span>
+        </div>
+
+        <div class="alert-box hidden" id="sp-status-msg" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Deck Stats & Filters -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Baza kart</span>
+          <span id="deck-source-lbl" class="chip">Wbudowana v3</span>
+        </div>
+
+        <div class="stats-row" style="margin-bottom:12px;">
+          <div class="stat-tile">
+            <div class="stat-num" id="stat-total">400</div>
+            <div class="stat-lbl">Wszystkich</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="stat-pool">400</div>
+            <div class="stat-lbl">W puli</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="stat-left">400</div>
+            <div class="stat-lbl">Do zagrania</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <div class="field" style="margin:0;">
+            <label for="filter-diff">Trudność losowania</label>
+            <select id="filter-diff">
+              <option value="all">Wszystkie (400)</option>
+              <option value="Łatwy">Imprezowa — Łatwy</option>
+              <option value="easy_med">Standard — Łatwy + Średni</option>
+              <option value="Średni">Tylko Średni</option>
+              <option value="Trudny">Tylko Trudny</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="filter-region">Region</label>
+            <select id="filter-region">
+              <option value="all">Świat + Polska</option>
+              <option value="Zagraniczny">Tylko Zagraniczne</option>
+              <option value="Polski">Tylko Polskie</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider" style="margin:14px 0;"></div>
+
+        <div class="stack">
+          <label class="hint"><strong>Import własnej bazy (.json / .csv)</strong> — możesz podmienić talię albo dograć dopasowane linki Spotify (kolumna Link / spotifyUri).</label>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btn-import-merge" type="button">➕ Dograj linki</button>
+            <button class="btn btn-sm" id="btn-import-replace" type="button">📂 Podmień bazę</button>
+          </div>
+          <input type="file" id="file-import" class="file-input-hidden" accept=".json,.csv,.txt" />
+
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btn-export-deck" type="button">⬇ Eksport JSON</button>
+            <button class="btn btn-sm btn-danger" id="btn-reset-deck" type="button">↺ Przywróć v3</button>
+          </div>
+          <span class="hint" id="matched-count-hint">Bezpośrednie linki Spotify w bazie: 0 / 400 (reszta wyszukiwana automatycznie).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORIA -->
+    <section class="view" id="view-history">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Zagrane karty</span>
+          <span id="hist-count" class="chip">0</span>
+        </div>
+
+        <div class="field">
+          <input type="search" id="hist-search" placeholder="Szukaj po wykonawcy, tytule, roku lub kodzie..." />
+        </div>
+
+        <div class="btn-row" style="margin-bottom:11px;">
+          <button class="btn btn-sm" id="btn-hist-export" type="button">⬇ Kopiuj listę</button>
+          <button class="btn btn-sm btn-danger" id="btn-hist-clear" type="button">🗑 Wyczyść historię</button>
+        </div>
+
+        <div class="stack" id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Nawigacja główna">
+      <button class="nav-btn active" type="button" data-tab="pilot">
+        <span class="ico">💿</span>
+        <span>Pilot</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="scan">
+        <span class="ico">📷</span>
+        <span>Skaner</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="settings">
+        <span class="ico">⚙️</span>
+        <span>Baza</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="history">
+        <span class="ico">📜</span>
+        <span>Historia</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Optional QR library (gracefully degrades if offline) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // Embedded 400-song Rock Hitster v3 database
+    const DEFAULT_DECK = [{"id":"R-002","artist":"Queen","title":"Bohemian Rhapsody","year":1975,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-003","artist":"Queen","title":"We Will Rock You","year":1977,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-004","artist":"Queen","title":"Another One Bites the Dust","year":1980,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-005","artist":"Queen","title":"I Want to Break Free","year":1984,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-006","artist":"AC/DC","title":"Dirty Deeds Done Dirt Cheap","year":1976,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"singiel AU: 1976 (wyd. międzynar. 1981)","decade":"1970s","spotifyUri":""},{"id":"R-008","artist":"AC/DC","title":"Back in Black","year":1980,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-010","artist":"AC/DC","title":"Thunderstruck","year":1990,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-011","artist":"Led Zeppelin","title":"Whole Lotta Love","year":1969,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-013","artist":"Led Zeppelin","title":"Stairway to Heaven","year":1971,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-014","artist":"Led Zeppelin","title":"D'yer Mak'er","year":1973,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1970s","spotifyUri":""},{"id":"R-015","artist":"Led Zeppelin","title":"Kashmir","year":1975,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-016","artist":"Pink Floyd","title":"Money","year":1973,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-017","artist":"Pink Floyd","title":"Wish You Were Here","year":1975,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-018","artist":"Pink Floyd","title":"Another Brick in the Wall, Pt. 2","year":1979,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-019","artist":"Pink Floyd","title":"Learning to Fly","year":1987,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-020","artist":"Pink Floyd","title":"High Hopes","year":1994,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-021","artist":"The Rolling Stones","title":"(I Can't Get No) Satisfaction","year":1965,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-023","artist":"The Rolling Stones","title":"Sympathy for the Devil","year":1968,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1960s","spotifyUri":""},{"id":"R-024","artist":"The Rolling Stones","title":"Angie","year":1973,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-025","artist":"The Rolling Stones","title":"Start Me Up","year":1981,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-026","artist":"The Beatles","title":"Twist and Shout","year":1963,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"album UK III 1963 / EP UK VII 1963 (singiel US: III 1964)","decade":"1960s","spotifyUri":""},{"id":"R-027","artist":"The Beatles","title":"Help!","year":1965,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-029","artist":"The Beatles","title":"Hey Jude","year":1968,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-031","artist":"Guns N' Roses","title":"Sweet Child o' Mine","year":1988,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla (album: 1987)","decade":"1980s","spotifyUri":""},{"id":"R-033","artist":"Guns N' Roses","title":"November Rain","year":1992,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla (album: 1991)","decade":"1990s","spotifyUri":""},{"id":"R-034","artist":"Guns N' Roses","title":"Since I Don't Have You","year":1994,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"data singla (album: 1993)","decade":"1990s","spotifyUri":""},{"id":"R-035","artist":"Guns N' Roses","title":"Chinese Democracy","year":2008,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-036","artist":"Bon Jovi","title":"Runaway","year":1984,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-037","artist":"Bon Jovi","title":"Livin' on a Prayer","year":1986,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-038","artist":"Bon Jovi","title":"Bad Medicine","year":1988,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-039","artist":"Bon Jovi","title":"Always","year":1994,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-040","artist":"Bon Jovi","title":"It's My Life","year":2000,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-041","artist":"Aerosmith","title":"Dream On","year":1973,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"pierwszy singiel: 1973 (reedycja: 1975/1976)","decade":"1970s","spotifyUri":""},{"id":"R-042","artist":"Aerosmith","title":"Walk This Way","year":1975,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-043","artist":"Aerosmith","title":"Dude (Looks Like a Lady)","year":1987,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-044","artist":"Aerosmith","title":"Crazy","year":1994,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"data singla (album: 1993)","decade":"1990s","spotifyUri":""},{"id":"R-045","artist":"Aerosmith","title":"I Don't Want to Miss a Thing","year":1998,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-046","artist":"Deep Purple","title":"Hush","year":1968,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1960s","spotifyUri":""},{"id":"R-047","artist":"Deep Purple","title":"Child in Time","year":1970,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-048","artist":"Deep Purple","title":"Smoke on the Water","year":1973,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla (album: 1972)","decade":"1970s","spotifyUri":""},{"id":"R-050","artist":"Deep Purple","title":"Perfect Strangers","year":1984,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-051","artist":"Scorpions","title":"Holiday","year":1979,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1970s","spotifyUri":""},{"id":"R-052","artist":"Scorpions","title":"No One Like You","year":1982,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-053","artist":"Scorpions","title":"Rock You Like a Hurricane","year":1984,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-054","artist":"Scorpions","title":"Wind of Change","year":1991,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla (album: 1990)","decade":"1990s","spotifyUri":""},{"id":"R-055","artist":"Scorpions","title":"You and I","year":1996,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-056","artist":"Van Halen","title":"Runnin' with the Devil","year":1978,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-058","artist":"Van Halen","title":"Jump","year":1983,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: XII 1983 (album: I 1984)","decade":"1980s","spotifyUri":""},{"id":"R-059","artist":"Van Halen","title":"Why Can't This Be Love","year":1986,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-060","artist":"Van Halen","title":"Right Now","year":1992,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"data singla (album: 1991)","decade":"1990s","spotifyUri":""},{"id":"R-061","artist":"Kiss","title":"Rock and Roll All Nite","year":1975,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-063","artist":"Kiss","title":"I Was Made for Lovin' You","year":1979,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-065","artist":"Kiss","title":"Heaven's on Fire","year":1984,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-066","artist":"The Who","title":"My Generation","year":1965,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-067","artist":"The Who","title":"Pinball Wizard","year":1969,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1960s","spotifyUri":""},{"id":"R-068","artist":"The Who","title":"Baba O'Riley","year":1971,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-069","artist":"The Who","title":"Love, Reign o'er Me","year":1973,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1970s","spotifyUri":""},{"id":"R-070","artist":"The Who","title":"Who Are You","year":1978,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-071","artist":"Fleetwood Mac","title":"Albatross","year":1968,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1960s","spotifyUri":""},{"id":"R-073","artist":"Fleetwood Mac","title":"Dreams","year":1977,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-074","artist":"Fleetwood Mac","title":"Tusk","year":1979,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1970s","spotifyUri":""},{"id":"R-075","artist":"Fleetwood Mac","title":"Everywhere","year":1987,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"singiel US: XI 1987 (wyd. UK: III 1988; album: IV 1987)","decade":"1980s","spotifyUri":""},{"id":"R-076","artist":"Dire Straits","title":"Sultans of Swing","year":1978,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-077","artist":"Dire Straits","title":"Romeo and Juliet","year":1981,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"data singla (album: 1980)","decade":"1980s","spotifyUri":""},{"id":"R-079","artist":"Dire Straits","title":"Money for Nothing","year":1985,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-080","artist":"Dire Straits","title":"Calling Elvis","year":1991,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-081","artist":"U2","title":"Sunday Bloody Sunday","year":1983,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-082","artist":"U2","title":"With or Without You","year":1987,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-083","artist":"U2","title":"One","year":1992,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla (album: 1991)","decade":"1990s","spotifyUri":""},{"id":"R-084","artist":"U2","title":"Beautiful Day","year":2000,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-085","artist":"U2","title":"Vertigo","year":2004,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-086","artist":"Def Leppard","title":"Bringin' on the Heartbreak","year":1981,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-087","artist":"Def Leppard","title":"Photograph","year":1983,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-088","artist":"Def Leppard","title":"Pour Some Sugar on Me","year":1987,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-089","artist":"Def Leppard","title":"Let's Get Rocked","year":1992,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-090","artist":"Def Leppard","title":"When Love & Hate Collide","year":1995,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-091","artist":"Red Hot Chili Peppers","title":"Give It Away","year":1991,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-092","artist":"Red Hot Chili Peppers","title":"Californication","year":2000,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"data singla (album: 1999)","decade":"2000s","spotifyUri":""},{"id":"R-093","artist":"Red Hot Chili Peppers","title":"Can't Stop","year":2003,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"data singla (album: 2002)","decade":"2000s","spotifyUri":""},{"id":"R-094","artist":"Red Hot Chili Peppers","title":"Dani California","year":2006,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-095","artist":"Red Hot Chili Peppers","title":"Dark Necessities","year":2016,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-096","artist":"Foo Fighters","title":"Everlong","year":1997,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-097","artist":"Foo Fighters","title":"Learn to Fly","year":1999,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-098","artist":"Foo Fighters","title":"Best of You","year":2005,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-099","artist":"Foo Fighters","title":"The Pretender","year":2007,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-100","artist":"Foo Fighters","title":"Walk","year":2011,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-101","artist":"Pearl Jam","title":"Alive","year":1991,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-102","artist":"Pearl Jam","title":"Daughter","year":1993,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-104","artist":"Pearl Jam","title":"Do the Evolution","year":1998,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-105","artist":"Pearl Jam","title":"Just Breathe","year":2009,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-106","artist":"Radiohead","title":"Creep","year":1992,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"data singla: 1992 (album: 1993)","decade":"1990s","spotifyUri":""},{"id":"R-107","artist":"Radiohead","title":"Fake Plastic Trees","year":1995,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-108","artist":"Radiohead","title":"Karma Police","year":1997,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-109","artist":"Radiohead","title":"Everything in Its Right Place","year":2000,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-110","artist":"Radiohead","title":"Reckoner","year":2008,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"data singla: IX 2008 (album In Rainbows: X 2007)","decade":"2000s","spotifyUri":""},{"id":"R-112","artist":"Oasis","title":"Wonderwall","year":1995,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-113","artist":"Oasis","title":"Stand by Me","year":1997,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-114","artist":"Oasis","title":"Stop Crying Your Heart Out","year":2002,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-115","artist":"Oasis","title":"The Importance of Being Idle","year":2005,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-116","artist":"Muse","title":"Plug In Baby","year":2001,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-117","artist":"Muse","title":"Hysteria","year":2003,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-118","artist":"Muse","title":"Supermassive Black Hole","year":2006,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-119","artist":"Muse","title":"Uprising","year":2009,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-120","artist":"Muse","title":"Madness","year":2012,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-121","artist":"Arctic Monkeys","title":"I Bet You Look Good on the Dancefloor","year":2005,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"data singla: 2005 (album: 2006)","decade":"2000s","spotifyUri":""},{"id":"R-122","artist":"Arctic Monkeys","title":"505","year":2007,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-123","artist":"Arctic Monkeys","title":"Crying Lightning","year":2009,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-124","artist":"Arctic Monkeys","title":"Do I Wanna Know?","year":2013,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"2010s","spotifyUri":""},{"id":"R-125","artist":"Arctic Monkeys","title":"Four Out of Five","year":2018,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-126","artist":"The Killers","title":"Mr. Brightside","year":2003,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"pierwszy singiel: 2003 (album: 2004)","decade":"2000s","spotifyUri":""},{"id":"R-127","artist":"The Killers","title":"When You Were Young","year":2006,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-128","artist":"The Killers","title":"Human","year":2008,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-129","artist":"The Killers","title":"Runaways","year":2012,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-130","artist":"The Killers","title":"Caution","year":2020,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"2020s","spotifyUri":""},{"id":"R-131","artist":"The Cure","title":"Boys Don't Cry","year":1979,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-133","artist":"The Cure","title":"Just Like Heaven","year":1987,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-134","artist":"The Cure","title":"Lovesong","year":1989,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-135","artist":"The Cure","title":"Friday I'm in Love","year":1992,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-136","artist":"R.E.M.","title":"It's the End of the World as We Know It","year":1987,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-137","artist":"R.E.M.","title":"Losing My Religion","year":1991,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-138","artist":"R.E.M.","title":"Everybody Hurts","year":1993,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"data singla (album: 1992)","decade":"1990s","spotifyUri":""},{"id":"R-140","artist":"R.E.M.","title":"Imitation of Life","year":2001,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-142","artist":"The Cranberries","title":"Zombie","year":1994,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-143","artist":"The Cranberries","title":"Salvation","year":1996,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-144","artist":"The Cranberries","title":"Promises","year":1999,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-145","artist":"The Cranberries","title":"Analyse","year":2001,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-146","artist":"The Strokes","title":"Last Nite","year":2001,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-147","artist":"The Strokes","title":"Reptilia","year":2004,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"data singla: II 2004 (album Room on Fire: X 2003); popraw. kod z błędnego R-148","decade":"2000s","spotifyUri":""},{"id":"R-148","artist":"The Strokes","title":"You Only Live Once","year":2006,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-149","artist":"The Strokes","title":"Under Cover of Darkness","year":2011,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-150","artist":"The Strokes","title":"The Adults Are Talking","year":2020,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"","decade":"2020s","spotifyUri":""},{"id":"R-152","artist":"Metallica","title":"Fade to Black","year":1984,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-153","artist":"Metallica","title":"Master of Puppets","year":1986,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-154","artist":"Metallica","title":"One","year":1989,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"data singla (album: 1988)","decade":"1980s","spotifyUri":""},{"id":"R-155","artist":"Metallica","title":"Enter Sandman","year":1991,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-156","artist":"Black Sabbath","title":"Paranoid","year":1970,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-158","artist":"Black Sabbath","title":"Sabbath Bloody Sabbath","year":1973,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-159","artist":"Black Sabbath","title":"Heaven and Hell","year":1980,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-160","artist":"Black Sabbath","title":"God Is Dead?","year":2013,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-161","artist":"Iron Maiden","title":"The Number of the Beast","year":1982,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-163","artist":"Iron Maiden","title":"Aces High","year":1984,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-164","artist":"Iron Maiden","title":"Wasted Years","year":1986,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-165","artist":"Iron Maiden","title":"Fear of the Dark","year":1992,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"album studyjny V 1992 (brak singla studyjnego; singiel III 1993 = wersja live)","decade":"1990s","spotifyUri":""},{"id":"R-166","artist":"Judas Priest","title":"Victim of Changes","year":1976,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"1970s","spotifyUri":""},{"id":"R-167","artist":"Judas Priest","title":"Breaking the Law","year":1980,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-168","artist":"Judas Priest","title":"You've Got Another Thing Comin'","year":1982,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-169","artist":"Judas Priest","title":"Painkiller","year":1990,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-170","artist":"Judas Priest","title":"Firepower","year":2018,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-171","artist":"Megadeth","title":"Peace Sells","year":1986,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-172","artist":"Megadeth","title":"Holy Wars... The Punishment Due","year":1990,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-173","artist":"Megadeth","title":"Symphony of Destruction","year":1992,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-174","artist":"Megadeth","title":"A Tout Le Monde","year":1995,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"data singla: II 1995 (album Youthanasia: XI 1994)","decade":"1990s","spotifyUri":""},{"id":"R-175","artist":"Megadeth","title":"Dystopia","year":2016,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-176","artist":"Slayer","title":"Raining Blood","year":1986,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-177","artist":"Slayer","title":"South of Heaven","year":1988,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-178","artist":"Slayer","title":"Seasons in the Abyss","year":1990,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-179","artist":"Slayer","title":"Disciple","year":2001,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-180","artist":"Slayer","title":"Repentless","year":2015,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-182","artist":"Motörhead","title":"Ace of Spades","year":1980,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-183","artist":"Motörhead","title":"Killed by Death","year":1984,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-184","artist":"Motörhead","title":"Orgasmatron","year":1986,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-185","artist":"Motörhead","title":"Hellraiser","year":1992,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-186","artist":"Linkin Park","title":"In the End","year":2001,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"data singla (album: 2000)","decade":"2000s","spotifyUri":""},{"id":"R-187","artist":"Linkin Park","title":"Numb","year":2003,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-188","artist":"Linkin Park","title":"What I've Done","year":2007,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-189","artist":"Linkin Park","title":"Burn It Down","year":2012,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-190","artist":"Linkin Park","title":"The Emptiness Machine","year":2024,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"2020s","spotifyUri":""},{"id":"R-191","artist":"Rammstein","title":"Du Hast","year":1997,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-192","artist":"Rammstein","title":"Sonne","year":2001,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-193","artist":"Rammstein","title":"Mein Teil","year":2004,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-194","artist":"Rammstein","title":"Pussy","year":2009,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-195","artist":"Rammstein","title":"Deutschland","year":2019,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"2010s","spotifyUri":""},{"id":"R-196","artist":"Slipknot","title":"Wait and Bleed","year":1999,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-197","artist":"Slipknot","title":"Duality","year":2004,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-198","artist":"Slipknot","title":"Psychosocial","year":2008,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-199","artist":"Slipknot","title":"The Devil in I","year":2014,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-200","artist":"Slipknot","title":"Unsainted","year":2019,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-201","artist":"Korn","title":"Blind","year":1994,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-202","artist":"Korn","title":"Freak on a Leash","year":1999,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"data singla (album: 1998)","decade":"1990s","spotifyUri":""},{"id":"R-204","artist":"Korn","title":"Here to Stay","year":2002,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-205","artist":"Korn","title":"Coming Undone","year":2006,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"data singla (album: 2005)","decade":"2000s","spotifyUri":""},{"id":"R-206","artist":"Pantera","title":"Cowboys from Hell","year":1990,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-207","artist":"Pantera","title":"Walk","year":1993,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"data singla: II 1993 (album Vulgar Display of Power: II 1992); 1 rok do „I'm Broken” (1994)","decade":"1990s","spotifyUri":""},{"id":"R-208","artist":"Pantera","title":"I'm Broken","year":1994,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-209","artist":"Pantera","title":"Floods","year":1996,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-210","artist":"Pantera","title":"Revolution Is My Name","year":2000,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-211","artist":"Ramones","title":"Blitzkrieg Bop","year":1976,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-213","artist":"Ramones","title":"I Wanna Be Sedated","year":1979,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"pierwszy singiel EU/NL: 1979 (US: 1980; album: IX 1978); popraw. kod z błędnego R-214","decade":"1970s","spotifyUri":""},{"id":"R-214","artist":"Ramones","title":"Pet Sematary","year":1989,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-215","artist":"Ramones","title":"Poison Heart","year":1992,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-216","artist":"The Clash","title":"White Riot","year":1977,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Trudny","note":"","decade":"1970s","spotifyUri":""},{"id":"R-218","artist":"The Clash","title":"London Calling","year":1979,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-220","artist":"The Clash","title":"Should I Stay or Should I Go","year":1982,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-221","artist":"Green Day","title":"Basket Case","year":1994,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-222","artist":"Green Day","title":"Good Riddance (Time of Your Life)","year":1997,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-223","artist":"Green Day","title":"American Idiot","year":2004,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-224","artist":"Green Day","title":"21 Guns","year":2009,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-225","artist":"Green Day","title":"Bang Bang","year":2016,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-226","artist":"The Offspring","title":"Self Esteem","year":1994,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-228","artist":"The Offspring","title":"Pretty Fly (for a White Guy)","year":1998,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-229","artist":"The Offspring","title":"Want You Bad","year":2000,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-230","artist":"The Offspring","title":"You're Gonna Go Far, Kid","year":2008,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-231","artist":"Blink-182","title":"Dammit","year":1997,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-232","artist":"Blink-182","title":"All the Small Things","year":1999,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-233","artist":"Blink-182","title":"First Date","year":2001,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-234","artist":"Blink-182","title":"I Miss You","year":2004,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"data singla: II 2004 (album Blink-182: XI 2003)","decade":"2000s","spotifyUri":""},{"id":"R-235","artist":"Blink-182","title":"One More Time","year":2023,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"","decade":"2020s","spotifyUri":""},{"id":"R-236","artist":"Sum 41","title":"Fat Lip","year":2001,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-238","artist":"Sum 41","title":"Pieces","year":2005,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"data singla: II 2005 (album Chuck: X 2004)","decade":"2000s","spotifyUri":""},{"id":"R-239","artist":"Sum 41","title":"With Me","year":2007,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-240","artist":"Sum 41","title":"Screaming Bloody Murder","year":2011,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-241","artist":"My Chemical Romance","title":"Vampires Will Never Hurt You","year":2002,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-242","artist":"My Chemical Romance","title":"Helena","year":2005,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"data singla: III 2005 (album Three Cheers...: VI 2004); 1 rok do „Black Parade” (2006)","decade":"2000s","spotifyUri":""},{"id":"R-243","artist":"My Chemical Romance","title":"Welcome to the Black Parade","year":2006,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-244","artist":"My Chemical Romance","title":"Na Na Na","year":2010,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-245","artist":"My Chemical Romance","title":"The Foundations of Decay","year":2022,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Trudny","note":"","decade":"2020s","spotifyUri":""},{"id":"R-246","artist":"Paramore","title":"Misery Business","year":2007,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-248","artist":"Paramore","title":"Ignorance","year":2009,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-249","artist":"Paramore","title":"Ain't It Fun","year":2014,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"data singla: II 2014 (album Paramore: IV 2013)","decade":"2010s","spotifyUri":""},{"id":"R-250","artist":"Paramore","title":"Hard Times","year":2017,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"","decade":"2010s","spotifyUri":""},{"id":"R-251","artist":"Elvis Presley","title":"Jailhouse Rock","year":1957,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1950s","spotifyUri":""},{"id":"R-252","artist":"Chuck Berry","title":"Johnny B. Goode","year":1958,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1950s","spotifyUri":""},{"id":"R-253","artist":"The Animals","title":"The House of the Rising Sun","year":1964,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-254","artist":"The Kinks","title":"You Really Got Me","year":1964,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1960s","spotifyUri":""},{"id":"R-255","artist":"The Doors","title":"Light My Fire","year":1967,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-256","artist":"Jimi Hendrix Experience","title":"Purple Haze","year":1967,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-257","artist":"Cream","title":"Sunshine of Your Love","year":1967,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1960s","spotifyUri":""},{"id":"R-258","artist":"Steppenwolf","title":"Born to Be Wild","year":1968,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-259","artist":"Creedence Clearwater Revival","title":"Fortunate Son","year":1969,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-260","artist":"Lynyrd Skynyrd","title":"Sweet Home Alabama","year":1974,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-261","artist":"Blue Öyster Cult","title":"(Don't Fear) The Reaper","year":1976,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-262","artist":"Boston","title":"More Than a Feeling","year":1976,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-263","artist":"Eagles","title":"Hotel California","year":1977,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"data singla (album: 1976)","decade":"1970s","spotifyUri":""},{"id":"R-264","artist":"David Bowie","title":"\"Heroes\"","year":1977,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-265","artist":"Iggy Pop","title":"The Passenger","year":1977,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-266","artist":"Sex Pistols","title":"God Save the Queen","year":1977,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-267","artist":"Blondie","title":"One Way or Another","year":1979,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"data singla (album: 1978)","decade":"1970s","spotifyUri":""},{"id":"R-268","artist":"The Police","title":"Roxanne","year":1978,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-269","artist":"Joy Division","title":"Love Will Tear Us Apart","year":1980,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-270","artist":"Ozzy Osbourne","title":"Crazy Train","year":1980,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-271","artist":"Journey","title":"Don't Stop Believin'","year":1981,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-272","artist":"Joan Jett & the Blackhearts","title":"I Love Rock 'n' Roll","year":1981,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"singiel: XI 1981 (nr 1 na listach: 1982)","decade":"1980s","spotifyUri":""},{"id":"R-273","artist":"Survivor","title":"Eye of the Tiger","year":1982,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-274","artist":"Dio","title":"Holy Diver","year":1983,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-275","artist":"Twisted Sister","title":"We're Not Gonna Take It","year":1984,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-276","artist":"Bruce Springsteen","title":"Born in the U.S.A.","year":1984,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-277","artist":"Bryan Adams","title":"Summer of '69","year":1985,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"data singla (album: 1984)","decade":"1980s","spotifyUri":""},{"id":"R-278","artist":"Europe","title":"The Final Countdown","year":1986,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-279","artist":"Mötley Crüe","title":"Kickstart My Heart","year":1989,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-280","artist":"Alice in Chains","title":"Man in the Box","year":1991,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"data singla: I 1991 (album Facelift: VIII 1990)","decade":"1990s","spotifyUri":""},{"id":"R-281","artist":"Nirvana","title":"Smells Like Teen Spirit","year":1991,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-282","artist":"Rage Against the Machine","title":"Killing in the Name","year":1992,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-283","artist":"Soundgarden","title":"Black Hole Sun","year":1994,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-284","artist":"Smashing Pumpkins","title":"Bullet with Butterfly Wings","year":1995,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-285","artist":"Blur","title":"Song 2","year":1997,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-286","artist":"The Verve","title":"Bitter Sweet Symphony","year":1997,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-287","artist":"Goo Goo Dolls","title":"Iris","year":1998,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-288","artist":"Limp Bizkit","title":"Break Stuff","year":2000,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"data singla (album: 1999)","decade":"2000s","spotifyUri":""},{"id":"R-289","artist":"Papa Roach","title":"Last Resort","year":2000,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-290","artist":"System of a Down","title":"Chop Suey!","year":2001,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-291","artist":"Nickelback","title":"How You Remind Me","year":2001,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-292","artist":"Queens of the Stone Age","title":"No One Knows","year":2002,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-293","artist":"Evanescence","title":"Bring Me to Life","year":2003,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-294","artist":"The White Stripes","title":"Seven Nation Army","year":2003,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-295","artist":"Franz Ferdinand","title":"Take Me Out","year":2004,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-296","artist":"Fall Out Boy","title":"Sugar, We're Goin Down","year":2005,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-297","artist":"Bring Me the Horizon","title":"Can You Feel My Heart","year":2013,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"2010s","spotifyUri":""},{"id":"R-298","artist":"Royal Blood","title":"Figure It Out","year":2014,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Trudny","note":"","decade":"2010s","spotifyUri":""},{"id":"R-299","artist":"Ghost","title":"Square Hammer","year":2016,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-300","artist":"Måneskin","title":"Zitti e buoni","year":2021,"region":"Zagraniczny","genre":"Top 50 hitów (soliści i legendy)","diff":"Łatwy","note":"","decade":"2020s","spotifyUri":""},{"id":"R-302","artist":"Czesław Niemen","title":"Dziwny jest ten świat","year":1967,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1960s","spotifyUri":""},{"id":"R-303","artist":"Breakout","title":"Na drugim brzegu tęczy","year":1969,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Średni","note":"","decade":"1960s","spotifyUri":""},{"id":"R-304","artist":"Breakout","title":"Kiedy byłem małym chłopcem","year":1971,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1970s","spotifyUri":""},{"id":"R-305","artist":"Budka Suflera","title":"Cień wielkiej góry","year":1975,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Średni","note":"","decade":"1970s","spotifyUri":""},{"id":"R-306","artist":"Budka Suflera","title":"Jolka, Jolka pamiętasz","year":1982,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-307","artist":"Budka Suflera","title":"Takie tango","year":1997,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-309","artist":"Perfect","title":"Autobiografia","year":1982,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-310","artist":"Perfect","title":"Niepokonani","year":1997,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-311","artist":"Maanam","title":"Boskie Buenos","year":1980,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"data singla: 1980 (album: 1981)","decade":"1980s","spotifyUri":""},{"id":"R-312","artist":"Maanam","title":"Krakowski spleen","year":1984,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-313","artist":"Maanam","title":"Róża","year":1994,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-314","artist":"Lady Pank","title":"Mniej niż zero","year":1983,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-315","artist":"Lady Pank","title":"Zawsze tam, gdzie Ty","year":1990,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-316","artist":"Lady Pank","title":"Stacja Warszawa","year":2004,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-317","artist":"Dżem","title":"Whisky","year":1981,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"data singla Tonpress 1981 (album: 1985)","decade":"1980s","spotifyUri":""},{"id":"R-318","artist":"Dżem","title":"Wehikuł czasu","year":1989,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-319","artist":"Dżem","title":"List do M.","year":1991,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-320","artist":"Republika","title":"Biała flaga","year":1982,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-321","artist":"Republika","title":"Obcy astronom","year":1984,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-322","artist":"Republika","title":"Mamona","year":1998,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-323","artist":"Kult","title":"Arahja","year":1988,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-324","artist":"Kult","title":"Baranek","year":1993,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-325","artist":"Kult","title":"Gdy nie ma dzieci","year":1998,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-326","artist":"Lombard","title":"Szklana pogoda","year":1983,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-329","artist":"Oddział Zamknięty","title":"Obudź się","year":1984,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-330","artist":"TSA","title":"51","year":1982,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-331","artist":"TSA","title":"Heavy Metal Świat","year":1984,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-332","artist":"Sztywny Pal Azji","title":"Wieża radości, wieża samotności","year":1987,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-333","artist":"Sztywny Pal Azji","title":"Łoże w kolorze czerwonym","year":1989,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-334","artist":"Róże Europy","title":"Stańcie przed lustrami","year":1988,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-335","artist":"Róże Europy","title":"Jedwab","year":1992,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-336","artist":"T.Love","title":"Warszawa","year":1990,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"premiera: 1990 (album: 1991)","decade":"1990s","spotifyUri":""},{"id":"R-337","artist":"T.Love","title":"King","year":1992,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-338","artist":"T.Love","title":"Chłopaki nie płaczą","year":1997,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-339","artist":"Hey","title":"Teksański","year":1993,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-341","artist":"Hey","title":"Mimo wszystko","year":2005,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-342","artist":"Myslovitz","title":"Scenariusz dla moich sąsiadów","year":1997,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-343","artist":"Myslovitz","title":"Długość dźwięku samotności","year":1999,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-344","artist":"Myslovitz","title":"Sprzedawcy marzeń","year":2002,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-345","artist":"IRA","title":"Nadzieja","year":1991,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-346","artist":"IRA","title":"Wiara","year":1993,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-347","artist":"IRA","title":"Parę chwil","year":2004,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-348","artist":"Wilki","title":"Son of the Blue Sky","year":1992,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-349","artist":"Wilki","title":"Baśka","year":2002,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-350","artist":"Wilki","title":"Bohema","year":2004,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-352","artist":"O.N.A.","title":"Kiedy powiem sobie dość","year":1996,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-353","artist":"Elektryczne Gitary","title":"Jestem z miasta","year":1992,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-354","artist":"Elektryczne Gitary","title":"Kiler","year":1997,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-355","artist":"Chłopcy z Placu Broni","title":"Kocham wolność","year":1990,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-356","artist":"Chłopcy z Placu Broni","title":"Kocham Cię","year":1993,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-357","artist":"Edyta Bartosiewicz","title":"Sen","year":1994,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-358","artist":"Edyta Bartosiewicz","title":"Jenny","year":1997,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-359","artist":"Kasia Kowalska","title":"Jak rzecz","year":1994,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-360","artist":"Kasia Kowalska","title":"Antidotum","year":2002,"region":"Polski","genre":"PL: Rock lat 90. i 2000.","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-361","artist":"Pidżama Porno","title":"Ezoteryczny Poznań","year":1997,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-362","artist":"Pidżama Porno","title":"Twoja generacja","year":2001,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-363","artist":"Pidżama Porno","title":"Nikt tak pięknie nie mówił, że się boi miłości","year":2004,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-364","artist":"Strachy na Lachy","title":"Dzień dobry, kocham Cię","year":2005,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-365","artist":"Strachy na Lachy","title":"Żyję w kraju","year":2010,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-366","artist":"Big Cyc","title":"Berlin Zachodni","year":1990,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-367","artist":"Big Cyc","title":"Makumba","year":1996,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-368","artist":"Dezerter","title":"Spytaj milicjanta","year":1983,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-369","artist":"Dezerter","title":"Polska złota młodzież","year":1987,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-370","artist":"Tilt","title":"Mówię ci, że...","year":1986,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Łatwy","note":"","decade":"1980s","spotifyUri":""},{"id":"R-371","artist":"Tilt","title":"Jeszcze będzie przepięknie","year":1989,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Łatwy","note":"data singla/premiery: 1989 (album: 1990)","decade":"1980s","spotifyUri":""},{"id":"R-372","artist":"KSU","title":"1944","year":1988,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-373","artist":"KSU","title":"Moje Bieszczady","year":1993,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-374","artist":"Kobranocka","title":"I nikomu nie wolno się z tego śmiać","year":1987,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-375","artist":"Kobranocka","title":"Kocham cię jak Irlandię","year":1989,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Łatwy","note":"data singla: 1989 (album: 1990)","decade":"1980s","spotifyUri":""},{"id":"R-376","artist":"Piersi","title":"ZChN zbliża się","year":1992,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"1990s","spotifyUri":""},{"id":"R-377","artist":"Piersi","title":"Całuj mnie","year":1997,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Łatwy","note":"","decade":"1990s","spotifyUri":""},{"id":"R-378","artist":"Akurat","title":"Lubię mówić z tobą","year":2001,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-379","artist":"Akurat","title":"Do prostego człowieka","year":2003,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-380","artist":"Turbo","title":"Dorosłe dzieci","year":1982,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Łatwy","note":"data singla: 1982 (album: 1983)","decade":"1980s","spotifyUri":""},{"id":"R-381","artist":"Turbo","title":"Kawaleria Szatana","year":1986,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-382","artist":"Kat","title":"Wyrocznia","year":1986,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Trudny","note":"","decade":"1980s","spotifyUri":""},{"id":"R-383","artist":"Kat","title":"Łza dla cieniów minionych","year":1988,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Średni","note":"","decade":"1980s","spotifyUri":""},{"id":"R-384","artist":"Acid Drinkers","title":"Barmy Army","year":1990,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-385","artist":"Acid Drinkers","title":"Joker","year":1992,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Trudny","note":"","decade":"1990s","spotifyUri":""},{"id":"R-386","artist":"Behemoth","title":"Conquer All","year":2004,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Trudny","note":"","decade":"2000s","spotifyUri":""},{"id":"R-387","artist":"Behemoth","title":"O Father O Satan O Sun!","year":2014,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-388","artist":"Nocny Kochanek","title":"Andżeju","year":2015,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-389","artist":"Nocny Kochanek","title":"Zdrajca metalu","year":2017,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Łatwy","note":"","decade":"2010s","spotifyUri":""},{"id":"R-390","artist":"Luxtorpeda","title":"Autystyczny","year":2011,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Łatwy","note":"","decade":"2010s","spotifyUri":""},{"id":"R-392","artist":"Happysad","title":"Zanim pójdę","year":2004,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Łatwy","note":"","decade":"2000s","spotifyUri":""},{"id":"R-394","artist":"Happysad","title":"Mów mi dobrze","year":2009,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-395","artist":"Coma","title":"Leszek Żukowski","year":2004,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-396","artist":"Coma","title":"Los cebula i krokodyle łzy","year":2011,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Łatwy","note":"","decade":"2010s","spotifyUri":""},{"id":"R-397","artist":"Lao Che","title":"Hydropiekłowstąpienie","year":2008,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Średni","note":"","decade":"2000s","spotifyUri":""},{"id":"R-398","artist":"Lao Che","title":"Wojenka","year":2015,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Łatwy","note":"","decade":"2010s","spotifyUri":""},{"id":"R-399","artist":"Ørganek","title":"Głupi ja","year":2014,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Średni","note":"","decade":"2010s","spotifyUri":""},{"id":"R-400","artist":"Ørganek","title":"Mississippi w ogniu","year":2016,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Łatwy","note":"","decade":"2010s","spotifyUri":""},{"id":"R-401","artist":"Bill Haley & His Comets","title":"Rock Around the Clock","year":1954,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: V 1954 (nr 1: 1955)","decade":"1950s","spotifyUri":""},{"id":"R-402","artist":"Little Richard","title":"Tutti Frutti","year":1955,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: X 1955","decade":"1950s","spotifyUri":""},{"id":"R-403","artist":"Johnny Cash","title":"Ring of Fire","year":1963,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: IV 1963","decade":"1960s","spotifyUri":""},{"id":"R-404","artist":"Roy Orbison","title":"Oh, Pretty Woman","year":1964,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: VIII 1964","decade":"1960s","spotifyUri":""},{"id":"R-405","artist":"Bob Dylan","title":"Like a Rolling Stone","year":1965,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: VII 1965","decade":"1960s","spotifyUri":""},{"id":"R-406","artist":"The Beach Boys","title":"Good Vibrations","year":1966,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: X 1966","decade":"1960s","spotifyUri":""},{"id":"R-407","artist":"ZZ Top","title":"La Grange","year":1973,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Średni","note":"data singla: X 1973 (album: VII 1973)","decade":"1970s","spotifyUri":""},{"id":"R-408","artist":"Thin Lizzy","title":"The Boys Are Back in Town","year":1976,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: IV 1976 (album: III 1976)","decade":"1970s","spotifyUri":""},{"id":"R-409","artist":"Electric Light Orchestra","title":"Mr. Blue Sky","year":1978,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: I 1978 (album: X 1977)","decade":"1970s","spotifyUri":""},{"id":"R-410","artist":"Phil Collins","title":"In the Air Tonight","year":1981,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: I 1981","decade":"1980s","spotifyUri":""},{"id":"R-411","artist":"Toto","title":"Africa","year":1982,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: V 1982 (album: IV 1982)","decade":"1980s","spotifyUri":""},{"id":"R-412","artist":"Billy Idol","title":"Rebel Yell","year":1983,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: X 1983 (album: XI 1983)","decade":"1980s","spotifyUri":""},{"id":"R-413","artist":"Alice Cooper","title":"Poison","year":1989,"region":"Zagraniczny","genre":"Klasyczny rock & hard rock","diff":"Łatwy","note":"data singla: VII 1989","decade":"1980s","spotifyUri":""},{"id":"R-414","artist":"Talking Heads","title":"Psycho Killer","year":1977,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"data singla: XII 1977 (album: IX 1977)","decade":"1970s","spotifyUri":""},{"id":"R-415","artist":"Pixies","title":"Where Is My Mind?","year":1988,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"utwór albumowy III 1988 (brak singla)","decade":"1980s","spotifyUri":""},{"id":"R-416","artist":"Depeche Mode","title":"Enjoy the Silence","year":1990,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"data singla: II 1990","decade":"1990s","spotifyUri":""},{"id":"R-417","artist":"No Doubt","title":"Don't Speak","year":1996,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"data singla: IV 1996 (album: X 1995)","decade":"1990s","spotifyUri":""},{"id":"R-418","artist":"Gorillaz","title":"Feel Good Inc.","year":2005,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Łatwy","note":"data singla: V 2005","decade":"2000s","spotifyUri":""},{"id":"R-419","artist":"Fontaines D.C.","title":"Starburster","year":2024,"region":"Zagraniczny","genre":"Grunge, rock alternatywny & indie","diff":"Średni","note":"data singla: IV 2024","decade":"2020s","spotifyUri":""},{"id":"R-420","artist":"Anthrax","title":"Caught in a Mosh","year":1987,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"album III 1987 (singiel 1987)","decade":"1980s","spotifyUri":""},{"id":"R-421","artist":"Faith No More","title":"Epic","year":1990,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"data singla: I 1990 (album: VI 1989)","decade":"1990s","spotifyUri":""},{"id":"R-422","artist":"Sepultura","title":"Roots Bloody Roots","year":1996,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"data singla: II 1996","decade":"1990s","spotifyUri":""},{"id":"R-423","artist":"Disturbed","title":"Down with the Sickness","year":2000,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"data singla: X 2000 (album: III 2000)","decade":"2000s","spotifyUri":""},{"id":"R-424","artist":"Tool","title":"Schism","year":2001,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"data singla: V 2001","decade":"2000s","spotifyUri":""},{"id":"R-425","artist":"Sabaton","title":"40:1","year":2008,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Łatwy","note":"utwór albumowy V 2008 (brak singla)","decade":"2000s","spotifyUri":""},{"id":"R-426","artist":"Sleep Token","title":"The Summoning","year":2023,"region":"Zagraniczny","genre":"Metal, thrash & nu-metal","diff":"Średni","note":"data singla: I 2023","decade":"2020s","spotifyUri":""},{"id":"R-427","artist":"Dead Kennedys","title":"Holiday in Cambodia","year":1980,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"data singla: V 1980","decade":"1980s","spotifyUri":""},{"id":"R-428","artist":"Misfits","title":"Die, Die My Darling","year":1984,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Średni","note":"data singla: V 1984","decade":"1980s","spotifyUri":""},{"id":"R-429","artist":"Billy Talent","title":"Fallen Leaves","year":2006,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"data singla: XI 2006 (album: VI 2006)","decade":"2000s","spotifyUri":""},{"id":"R-430","artist":"Rise Against","title":"Savior","year":2009,"region":"Zagraniczny","genre":"Punk, pop-punk & emo","diff":"Łatwy","note":"data singla: VI 2009 (album: X 2008)","decade":"2000s","spotifyUri":""},{"id":"R-431","artist":"Czerwone Gitary","title":"Kwiaty we włosach","year":1968,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"album/premiera 1968","decade":"1960s","spotifyUri":""},{"id":"R-432","artist":"Marek Grechuta","title":"Dni, których nie znamy","year":1971,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"album: Korowód (1971)","decade":"1970s","spotifyUri":""},{"id":"R-433","artist":"Rezerwat","title":"Zaopiekuj się mną","year":1985,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"data singla: 1985 (album: 1987)","decade":"1980s","spotifyUri":""},{"id":"R-434","artist":"Obywatel G.C.","title":"Nie pytaj o Polskę","year":1988,"region":"Polski","genre":"PL: Klasyka rocka & lata 80.","diff":"Łatwy","note":"album: Tak! Tak! (1988)","decade":"1980s","spotifyUri":""},{"id":"R-435","artist":"Siekiera","title":"Nowa Aleksandria","year":1986,"region":"Polski","genre":"PL: Punk, ska & rock zaangażowany","diff":"Średni","note":"album: Nowa Aleksandria (1986)","decade":"1980s","spotifyUri":""},{"id":"R-436","artist":"Vader","title":"Carnal","year":2000,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Trudny","note":"utwór albumowy III 2000 (Litany)","decade":"2000s","spotifyUri":""},{"id":"R-437","artist":"Krzysztof Zalewski","title":"Annuszka","year":2020,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Łatwy","note":"data singla: VI 2020 (album: IX 2020)","decade":"2020s","spotifyUri":""},{"id":"R-438","artist":"Daria Zawiałow","title":"Złamane serce jest OK","year":2023,"region":"Polski","genre":"PL: Metal & nowszy rock","diff":"Łatwy","note":"data singla: VI 2023 (album: X 2023)","decade":"2020s","spotifyUri":""}];
+
+    const STORAGE_KEYS = {
+      mode: "vr_mode_v1",
+      clientId: "vr_sp_client_id_v1",
+      redirectUri: "vr_sp_redirect_uri_v1",
+      token: "vr_sp_token_v1",
+      deviceId: "vr_sp_device_id_v1",
+      verifier: "vr_sp_pkce_verifier_v1",
+      oauthState: "vr_sp_oauth_state_v1",
+      deck: "vr_custom_deck_v1",
+      deckSource: "vr_deck_source_v1",
+      uriCache: "vr_sp_uri_cache_v1",
+      history: "vr_history_v1",
+      filterDiff: "vr_filter_diff_v1",
+      filterRegion: "vr_filter_region_v1",
+      volume: "vr_volume_v1"
+    };
+
+    const SPOTIFY_SCOPES = "user-modify-playback-state user-read-playback-state user-read-currently-playing";
+
+    const state = {
+      tab: "pilot",
+      mode: lsGet(STORAGE_KEYS.mode) || "demo",
+      deck: loadDeck(),
+      deckSource: lsGet(STORAGE_KEYS.deckSource) || "Wbudowana v3",
+      uriCache: lsGetJson(STORAGE_KEYS.uriCache, {}),
+      history: lsGetJson(STORAGE_KEYS.history, []),
+      filterDiff: lsGet(STORAGE_KEYS.filterDiff) || "all",
+      filterRegion: lsGet(STORAGE_KEYS.filterRegion) || "all",
+      volume: Number(lsGet(STORAGE_KEYS.volume) ?? 75),
+      current: null,       // { card, spotifyUri, spotifyId, spotifyYear, sourceType, labelCode }
+      revealed: false,
+      isPlaying: false,
+      positionMs: 0,
+      durationMs: 30000,
+      token: lsGetJson(STORAGE_KEYS.token, null),
+      deviceId: lsGet(STORAGE_KEYS.deviceId) || "",
+      devices: [],
+      pollTimer: null,
+      roundTimerId: null,
+      roundTimerLeft: 0,
+      qrScanner: null,
+      qrRunning: false,
+      lastScanText: "",
+      lastScanAt: 0,
+      importMode: "merge"
+    };
+
+    // ---------- Helpers ----------
+    function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+    function lsDel(k) { try { localStorage.removeItem(k); } catch {} }
+    function lsGetJson(k, fallback) {
+      try {
+        const raw = localStorage.getItem(k);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+    function lsSetJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+    function loadDeck() {
+      const saved = lsGetJson(STORAGE_KEYS.deck, null);
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+      return DEFAULT_DECK.map(item => ({ ...item }));
+    }
+
+    function $(id) { return document.getElementById(id); }
+
+    let toastTimer = null;
+    function toast(msg, kind = "") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "toast show" + (kind ? " " + kind : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = "toast"; }, 3400);
+    }
+
+    function fmtTime(ms) {
+      const s = Math.max(0, Math.floor((ms || 0) / 1000));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/ø/g, "o").replace(/ł/g, "l").replace(/æ/g, "ae").replace(/ß/g, "ss")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function defaultRedirectUri() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard?.writeText) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      ta.remove();
+      return ok;
+    }
+
+    function updateMediaSessionHidden(label = "Ukryta karta") {
+      try {
+        if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: label,
+            artist: "Hister-rock",
+            album: "VinylRemote"
+          });
+        }
+      } catch {}
+    }
+
+    function beep(freq = 880, dur = 0.08) {
+      try {
+        const ctx = getAudioCtx();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.frequency.value = freq;
+        o.type = "triangle";
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        o.connect(g).connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + dur + 0.01);
+      } catch {}
+    }
+
+    // ---------- Deck Filtering ----------
+    function getFilteredPool() {
+      return state.deck.filter(c => {
+        if (state.filterRegion !== "all" && c.region !== state.filterRegion) return false;
+        if (state.filterDiff === "easy_med") {
+          if (c.diff !== "Łatwy" && c.diff !== "Średni") return false;
+        } else if (state.filterDiff !== "all" && c.diff !== state.filterDiff) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function getPlayedIdSet() {
+      return new Set(state.history.map(h => h.id));
+    }
+
+    function findCardById(cardId) {
+      const target = String(cardId || "").trim().toUpperCase();
+      return state.deck.find(c => c.id.toUpperCase() === target) || null;
+    }
+
+    function findCardByQuery(query) {
+      const nq = normalizeText(query);
+      if (!nq) return null;
+      let best = null;
+      let bestScore = 0;
+      for (const c of state.deck) {
+        const full = normalizeText(`${c.artist} ${c.title}`);
+        const rev = normalizeText(`${c.title} ${c.artist}`);
+        if (nq === full || nq === rev) return c;
+        const nArtist = normalizeText(c.artist);
+        const nTitle = normalizeText(c.title);
+        let score = 0;
+        if (nArtist && nq.includes(nArtist)) score += 2;
+        if (nTitle && nq.includes(nTitle)) score += 3;
+        if (full.includes(nq) && nq.length >= 6) score += 2;
+        const qTokens = nq.split(" ").filter(t => t.length > 1);
+        const cTokens = new Set(full.split(" ").filter(t => t.length > 1));
+        if (qTokens.length && cTokens.size) {
+          let hit = 0;
+          for (const t of qTokens) if (cTokens.has(t)) hit++;
+          const ratio = hit / Math.max(qTokens.length, cTokens.size);
+          if (ratio >= 0.7) score += ratio * 3;
+        }
+        if (score > bestScore && score >= 4.5) {
+          bestScore = score;
+          best = c;
+        }
+      }
+      return best;
+    }
+
+    function getSavedSpotifyUri(card) {
+      if (!card) return "";
+      if (card.spotifyUri) return card.spotifyUri;
+      if (state.uriCache[card.id]) return state.uriCache[card.id];
+      return "";
+    }
+
+    function extractTrackId(text) {
+      if (!text) return null;
+      const s = String(text).trim();
+      let m = s.match(/spotify:track:([A-Za-z0-9]{22})/);
+      if (m) return m[1];
+      m = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]{22})/i);
+      if (m) return m[1];
+      if (/^[A-Za-z0-9]{22}$/.test(s)) return s;
+      return null;
+    }
+
+    function parseQrPayload(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return { type: "empty" };
+
+      // Check query params ?id= / ?card= / ?track=
+      try {
+        if (/^https?:\/\//i.test(s)) {
+          const u = new URL(s);
+          const qCard = u.searchParams.get("id") || u.searchParams.get("card");
+          const qTrack = u.searchParams.get("track");
+          if (qTrack && extractTrackId(qTrack)) {
+            return { type: "track_id", id: extractTrackId(qTrack), raw: s };
+          }
+          if (qCard && !/open\.spotify\.com/i.test(u.hostname)) {
+            return { type: "card_id", id: qCard.trim().toUpperCase(), raw: s };
+          }
+          if (/open\.spotify\.com/i.test(u.hostname)) {
+            const tid = extractTrackId(s);
+            if (tid) return { type: "track_id", id: tid, raw: s };
+            const sm = u.pathname.match(/\/(?:intl-[a-z-]+\/)?search\/([^?#]+)/i);
+            if (sm) {
+              return { type: "search", query: decodeURIComponent(sm[1]).replace(/\+/g, " ").trim(), raw: s };
+            }
+            if (/\/(playlist|album|artist)\//i.test(u.pathname)) {
+              return { type: "unsupported", message: "Ten kod QR prowadzi do playlisty, albumu lub artysty zamiast pojedynczego utworu." };
+            }
+          }
+        }
+      } catch {}
+
+      const tid = extractTrackId(s);
+      if (tid) return { type: "track_id", id: tid, raw: s };
+
+      // Card code pattern e.g. R-002, RM-001, PL-12
+      if (/^[A-Za-z]{1,4}-\d{1,4}$/.test(s)) {
+        return { type: "card_id", id: s.toUpperCase(), raw: s };
+      }
+
+      // Raw text fallback -> match DB or search
+      return { type: "search", query: s, raw: s };
+    }
+
+    // ---------- Web Audio Demo Synth ----------
+    let audioCtx = null;
+    let demoInterval = null;
+    let demoGain = null;
+    let demoTimerTick = null;
+    let demoStartWall = 0;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function stopDemoSynth() {
+      clearInterval(demoInterval);
+      clearInterval(demoTimerTick);
+      demoInterval = null;
+      demoTimerTick = null;
+      if (demoGain) {
+        try {
+          demoGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          demoGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+        } catch {}
+      }
+    }
+
+    function buildRiffNotes(seedStr, genre) {
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const roots = [82.41, 87.31, 98.0, 110.0, 123.47, 130.81, 146.83]; // E2..D3
+      const root = roots[Math.abs(h) % roots.length];
+      const minorIntervals = [0, 3, 5, 7, 10, 12];
+      const gLower = String(genre || "").toLowerCase();
+      const fast = gLower.includes("punk") || gLower.includes("metal");
+      const stepMs = fast ? 190 : 260;
+      const pattern = [];
+      for (let i = 0; i < 8; i++) {
+        const semi = minorIntervals[(Math.abs(h >> (i * 2)) + (i % 3 === 0 ? 0 : 1)) % minorIntervals.length];
+        pattern.push({ freq: root * Math.pow(2, semi / 12), accent: i % 2 === 0 });
+      }
+      return { pattern, stepMs, isHeavy: gLower.includes("metal") || gLower.includes("hard") };
+    }
+
+    function startDemoSynth() {
+      stopDemoSynth();
+      const ctx = getAudioCtx();
+      const cur = state.current;
+      if (!cur) return;
+
+      const riff = buildRiffNotes(cur.card ? cur.card.id : (cur.labelCode || "demo"), cur.card?.genre);
+      demoGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = riff.isHeavy ? 1400 : 1850;
+      demoGain.gain.value = (state.volume / 100) * 0.16;
+      filter.connect(demoGain).connect(ctx.destination);
+
+      let step = Math.floor(state.positionMs / riff.stepMs) % riff.pattern.length;
+      const playStep = () => {
+        if (!state.isPlaying) return;
+        const n = riff.pattern[step % riff.pattern.length];
+        step++;
+        const now = ctx.currentTime;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const ng = ctx.createGain();
+        osc1.type = riff.isHeavy ? "sawtooth" : "triangle";
+        osc2.type = "square";
+        osc1.frequency.setValueAtTime(n.freq, now);
+        osc2.frequency.setValueAtTime(n.freq * 1.498, now); // power chord fifth
+        const peak = n.accent ? 0.85 : 0.45;
+        ng.gain.setValueAtTime(0.001, now);
+        ng.gain.linearRampToValueAtTime(peak, now + 0.015);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + riff.stepMs / 1000 * 0.92);
+        osc1.connect(ng);
+        osc2.connect(ng);
+        ng.connect(filter);
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + riff.stepMs / 1000);
+        osc2.stop(now + riff.stepMs / 1000);
+      };
+
+      playStep();
+      demoInterval = setInterval(playStep, riff.stepMs);
+      demoStartWall = Date.now() - state.positionMs;
+      demoTimerTick = setInterval(() => {
+        if (!state.isPlaying) return;
+        state.positionMs = Date.now() - demoStartWall;
+        if (state.positionMs >= state.durationMs) {
+          state.positionMs = state.durationMs;
+          state.isPlaying = false;
+          stopDemoSynth();
+          updatePilotUI();
+          return;
+        }
+        updateProgressUI();
+      }, 150);
+      updateMediaSessionHidden(`Ukryta karta ${cur.card?.id || ""}`.trim());
+    }
+
+    // ---------- Spotify PKCE OAuth ----------
+    function randomString(len = 64) {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => chars[b % chars.length]).join("");
+    }
+
+    async function sha256Base64Url(input) {
+      const data = new TextEncoder().encode(input);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      const bytes = new Uint8Array(digest);
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    async function startSpotifyLogin() {
+      const clientId = $("sp-client-id").value.trim();
+      const redirectUri = ($("sp-redirect-uri").value.trim() || defaultRedirectUri());
+      if (!clientId) {
+        toast("Wpisz najpierw Spotify Client ID.", "err");
+        return;
+      }
+      if (!window.crypto || !window.crypto.subtle) {
+        toast("Logowanie wymaga HTTPS lub 127.0.0.1.", "err");
+        return;
+      }
+      lsSet(STORAGE_KEYS.clientId, clientId);
+      lsSet(STORAGE_KEYS.redirectUri, redirectUri);
+
+      const verifier = randomString(64);
+      const stateVal = randomString(20);
+      const challenge = await sha256Base64Url(verifier);
+      lsSet(STORAGE_KEYS.verifier, verifier);
+      lsSet(STORAGE_KEYS.oauthState, stateVal);
+
+      const params = new URLSearchParams({
+        response_type: "code",
+        client_id: clientId,
+        scope: SPOTIFY_SCOPES,
+        redirect_uri: redirectUri,
+        code_challenge_method: "S256",
+        code_challenge: challenge,
+        state: stateVal
+      });
+      window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+    }
+
+    async function handleOAuthCallbackIfPresent() {
+      const url = new URL(window.location.href);
+      const code = url.searchParams.get("code");
+      const err = url.searchParams.get("error");
+      const returnedState = url.searchParams.get("state");
+
+      if (!code && !err) return false;
+
+      // Clean URL right away so refresh won't re-submit stale code
+      const cleanUrl = url.origin + url.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+
+      if (err) {
+        setSpotifyStatusMsg(`Logowanie anulowane lub błąd: ${err}`, "err");
+        toast("Błąd logowania Spotify.", "err");
+        switchTab("settings");
+        return true;
+      }
+
+      const expectedState = lsGet(STORAGE_KEYS.oauthState);
+      const verifier = lsGet(STORAGE_KEYS.verifier);
+      const clientId = lsGet(STORAGE_KEYS.clientId);
+      const redirectUri = lsGet(STORAGE_KEYS.redirectUri) || defaultRedirectUri();
+      lsDel(STORAGE_KEYS.oauthState);
+
+      if (expectedState && returnedState && expectedState !== returnedState) {
+        setSpotifyStatusMsg("Niezgodność parametru state — spróbuj zalogować się ponownie.", "err");
+        return true;
+      }
+      if (!verifier || !clientId) {
+        setSpotifyStatusMsg("Brak zapisanych danych PKCE — wpisz Client ID i połącz się ponownie.", "err");
+        return true;
+      }
+
+      try {
+        const res = await fetch("https://accounts.spotify.com/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: redirectUri,
+            client_id: clientId,
+            code_verifier: verifier
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error_description || data.error || `HTTP ${res.status}`);
+        }
+        saveTokenResponse(data);
+        lsDel(STORAGE_KEYS.verifier);
+        setMode("spotify");
+        setSpotifyStatusMsg("Połączono ze Spotify! Sprawdź poniżej listę aktywnych urządzeń.", "ok");
+        toast("Połączono ze Spotify!", "ok");
+        await refreshDevices(true);
+        switchTab("settings");
+      } catch (e) {
+        setSpotifyStatusMsg(`Nie udało się wymienić tokenu: ${e.message}`, "err");
+        toast("Błąd autoryzacji Spotify.", "err");
+        switchTab("settings");
+      }
+      return true;
+    }
+
+    function saveTokenResponse(data) {
+      const expiresAt = Date.now() + (Number(data.expires_in || 3600) - 60) * 1000;
+      const merged = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || state.token?.refresh_token || "",
+        expires_at: expiresAt
+      };
+      state.token = merged;
+      lsSetJson(STORAGE_KEYS.token, merged);
+      updateSpotifyAuthUI();
+    }
+
+    async function ensureAccessToken() {
+      if (!state.token?.access_token) {
+        throw new Error("NOT_LOGGED_IN");
+      }
+      if (Date.now() < (state.token.expires_at || 0)) {
+        return state.token.access_token;
+      }
+      if (!state.token.refresh_token) {
+        throw new Error("TOKEN_EXPIRED");
+      }
+      const clientId = lsGet(STORAGE_KEYS.clientId);
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          refresh_token: state.token.refresh_token,
+          client_id: clientId
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error("TOKEN_EXPIRED");
+      }
+      saveTokenResponse(data);
+      return state.token.access_token;
+    }
+
+    async function spFetch(path, opts = {}) {
+      const token = await ensureAccessToken();
+      const res = await fetch(`https://api.spotify.com/v1${path}`, {
+        ...opts,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(opts.body ? { "Content-Type": "application/json" } : {}),
+          ...(opts.headers || {})
+        }
+      });
+      if (res.status === 204) return null;
+      let payload = null;
+      try { payload = await res.json(); } catch {}
+      if (!res.ok) {
+        const msg = payload?.error?.message || `HTTP ${res.status}`;
+        const err = new Error(msg);
+        err.status = res.status;
+        err.reason = payload?.error?.reason || "";
+        throw err;
+      }
+      return payload;
+    }
+
+    function explainSpotifyError(err) {
+      const m = err?.message || "";
+      if (m === "NOT_LOGGED_IN") return "Nie jesteś połączony ze Spotify — wejdź w zakładkę Baza.";
+      if (m === "TOKEN_EXPIRED" || err?.status === 401) return "Sesja Spotify wygasła — połącz się ponownie w zakładce Baza.";
+      if (err?.status === 403) return "Brak uprawnień (403): sprawdź Spotify Premium oraz czy e-mail konta jest w User Management w panelu Spotify.";
+      if (err?.status === 404 || err?.reason === "NO_ACTIVE_DEVICE") return "Brak aktywnego urządzenia Spotify! Otwórz aplikację Spotify, włącz dowolny utwór na sekundę i zapauzuj.";
+      if (err?.status === 429) return "Zbyt wiele zapytań (429) — odczekaj chwilę i spróbuj ponownie.";
+      return `Błąd Spotify: ${m}`;
+    }
+
+    function logoutSpotify() {
+      state.token = null;
+      state.devices = [];
+      state.deviceId = "";
+      lsDel(STORAGE_KEYS.token);
+      lsDel(STORAGE_KEYS.deviceId);
+      stopSpotifyPolling();
+      updateSpotifyAuthUI();
+      renderDeviceOptions();
+      setSpotifyStatusMsg("Rozłączono konto Spotify.", "");
+      toast("Rozłączono ze Spotify.");
+    }
+
+    async function refreshDevices(silent = false) {
+      if (!state.token?.access_token) return [];
+      try {
+        const data = await spFetch("/me/player/devices");
+        state.devices = Array.isArray(data?.devices) ? data.devices : [];
+        renderDeviceOptions();
+        if (!silent) {
+          if (state.devices.length === 0) {
+            toast("Nie znaleziono urządzeń — włącz na chwilę Spotify.", "err");
+          } else {
+            toast(`Znaleziono urządzeń: ${state.devices.length}`, "ok");
+          }
+        }
+        return state.devices;
+      } catch (e) {
+        if (!silent) toast(explainSpotifyError(e), "err");
+        setSpotifyStatusMsg(explainSpotifyError(e), "err");
+        return [];
+      }
+    }
+
+    function renderDeviceOptions() {
+      const sel = $("sp-device-select");
+      const currentVal = state.deviceId;
+      sel.innerHTML = `<option value="">Automatycznie (aktywne urządzenie)</option>`;
+      for (const d of state.devices) {
+        const opt = document.createElement("option");
+        opt.value = d.id || "";
+        opt.textContent = `${d.is_active ? "● " : ""}${d.name} (${d.type})`;
+        if (d.id === currentVal) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
+    async function pickTargetDeviceId() {
+      if (state.deviceId) return state.deviceId;
+      const devices = await refreshDevices(true);
+      const active = devices.find(d => d.is_active && !d.is_restricted);
+      if (active?.id) return active.id;
+      const first = devices.find(d => !d.is_restricted && d.id);
+      return first?.id || "";
+    }
+
+    function scoreTrackCandidate(track, desiredArtist, desiredTitle, rawQuery) {
+      const tName = normalizeText(track.name || "");
+      const tArtists = (track.artists || []).map(a => normalizeText(a.name || "")).join(" ");
+      const qDesiredA = normalizeText(desiredArtist || "");
+      const qDesiredT = normalizeText(desiredTitle || "");
+      const qNorm = normalizeText(rawQuery || "");
+
+      let score = 0;
+      if (qDesiredT) {
+        if (tName === qDesiredT) score += 60;
+        else if (tName.startsWith(qDesiredT)) score += 45;
+        else if (tName.includes(qDesiredT)) score += 30;
+      }
+      if (qDesiredA) {
+        if (tArtists.includes(qDesiredA)) score += 50;
+      }
+      if (!qDesiredA && !qDesiredT && qNorm) {
+        const combined = `${tArtists} ${tName}`;
+        for (const tok of qNorm.split(" ")) {
+          if (tok.length > 1 && combined.includes(tok)) score += 8;
+        }
+      }
+
+      // Penalize unwanted alternate versions unless explicitly asked
+      const badWords = ["karaoke", "tribute", "cover", "lullaby", "8 bit", "acoustic", "live", "remix", "instrumental", "demo"];
+      const checkOrig = `${qDesiredT} ${qNorm}`;
+      for (const bw of badWords) {
+        if (tName.includes(bw) && !checkOrig.includes(bw)) {
+          score -= 28;
+        }
+      }
+      // Small boost for popularity
+      score += (track.popularity || 0) * 0.1;
+      return score;
+    }
+
+    async function searchSpotifyTrack(query, card = null) {
+      const q = card ? `${card.artist} ${card.title}` : query;
+      const params = new URLSearchParams({ q: q.trim(), type: "track", limit: "10" });
+      const data = await spFetch(`/search?${params.toString()}`);
+      const items = data?.tracks?.items || [];
+      if (!items.length) return null;
+      let best = items[0];
+      let bestScore = -9999;
+      for (const tr of items) {
+        const sc = scoreTrackCandidate(tr, card?.artist, card?.title, query);
+        if (sc > bestScore) { bestScore = sc; best = tr; }
+      }
+      return best;
+    }
+
+    function startSpotifyPolling() {
+      stopSpotifyPolling();
+      state.pollTimer = setInterval(async () => {
+        if (state.mode !== "spotify" || !state.current || !state.token) return;
+        try {
+          const data = await spFetch("/me/player");
+          if (!data) return;
+          // STRICTLY read only numeric playback state — NEVER render data.item name/artist/image!
+          state.isPlaying = !!data.is_playing;
+          if (typeof data.progress_ms === "number") state.positionMs = data.progress_ms;
+          if (typeof data.item?.duration_ms === "number") state.durationMs = data.item.duration_ms;
+          updateProgressUI();
+          updateVinylPlayingClass();
+        } catch {}
+      }, 1500);
+    }
+
+    function stopSpotifyPolling() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+    }
+
+    // ---------- Round Timer ----------
+    function setRoundTimer(seconds) {
+      clearInterval(state.roundTimerId);
+      state.roundTimerId = null;
+      state.roundTimerLeft = seconds;
+      document.querySelectorAll(".timer-chip").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.timer) === seconds && seconds > 0);
+      });
+      if (seconds <= 0) {
+        $("timer-display").textContent = "Wył.";
+        return;
+      }
+      $("timer-display").textContent = `${seconds}s`;
+      state.roundTimerId = setInterval(() => {
+        state.roundTimerLeft--;
+        if (state.roundTimerLeft <= 0) {
+          clearInterval(state.roundTimerId);
+          state.roundTimerId = null;
+          $("timer-display").textContent = "KONIEC!";
+          document.querySelectorAll(".timer-chip").forEach(btn => btn.classList.remove("active"));
+          beep(520, 0.25);
+          setTimeout(() => beep(440, 0.35), 280);
+          if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+          toast("⏰ Czas rundy minął!", "ok");
+        } else {
+          $("timer-display").textContent = `${state.roundTimerLeft}s`;
+        }
+      }, 1000);
+    }
+
+    // ---------- Loading & Playing a Card ----------
+    async function handleQrOrTextInput(rawText) {
+      const parsed = parseQrPayload(rawText);
+      if (parsed.type === "empty") {
+        toast("Wpisz kod karty lub link Spotify.", "err");
+        return;
+      }
+      if (parsed.type === "unsupported") {
+        toast(parsed.message, "err");
+        return;
+      }
+
+      let card = null;
+      let trackId = null;
+      let searchQuery = null;
+
+      if (parsed.type === "card_id") {
+        card = findCardById(parsed.id);
+        if (!card) {
+          toast(`Nie znaleziono karty ${parsed.id} w aktualnej bazie.`, "err");
+          return;
+        }
+        const savedUri = getSavedSpotifyUri(card);
+        if (savedUri) trackId = extractTrackId(savedUri);
+        searchQuery = `${card.artist} ${card.title}`;
+      } else if (parsed.type === "track_id") {
+        trackId = parsed.id;
+        // See if this trackId already maps to a card in our DB
+        card = state.deck.find(c => extractTrackId(getSavedSpotifyUri(c)) === trackId) || null;
+      } else if (parsed.type === "search") {
+        searchQuery = parsed.query;
+        card = findCardByQuery(searchQuery);
+        if (card) {
+          const savedUri = getSavedSpotifyUri(card);
+          if (savedUri) trackId = extractTrackId(savedUri);
+        }
+      }
+
+      await loadAndPlay({ card, trackId, searchQuery, rawLabel: parsed.type === "card_id" ? parsed.id : "QR" });
+      switchTab("pilot");
+    }
+
+    async function drawRandomCard() {
+      const pool = getFilteredPool();
+      if (!pool.length) {
+        toast("Brak kart spełniających wybrane filtry!", "err");
+        return;
+      }
+      const played = getPlayedIdSet();
+      let candidates = pool.filter(c => !played.has(c.id));
+      if (!candidates.length) {
+        toast("Wszystkie karty z puli zostały już zagrane — wyczyść historię lub zmień filtr.", "err");
+        return;
+      }
+      const card = candidates[Math.floor(Math.random() * candidates.length)];
+      const savedUri = getSavedSpotifyUri(card);
+      const trackId = savedUri ? extractTrackId(savedUri) : null;
+      await loadAndPlay({ card, trackId, searchQuery: `${card.artist} ${card.title}`, rawLabel: card.id });
+    }
+
+    async function loadAndPlay({ card, trackId, searchQuery, rawLabel }) {
+      stopDemoSynth();
+      stopSpotifyPolling();
+
+      state.revealed = false;
+      state.isPlaying = false;
+      state.positionMs = 0;
+      state.durationMs = state.mode === "demo" ? 30000 : 180000;
+      state.current = {
+        card: card || null,
+        spotifyId: trackId || "",
+        spotifyUri: trackId ? `spotify:track:${trackId}` : "",
+        spotifyMeta: null, // stored hidden in memory until reveal!
+        labelCode: card ? card.id : (rawLabel || "KARTA")
+      };
+
+      updatePilotUI();
+      $("playback-status").textContent = state.mode === "spotify" ? "Łączenie ze Spotify..." : "Ładowanie riffu...";
+
+      if (state.mode === "demo") {
+        state.isPlaying = true;
+        updatePilotUI();
+        startDemoSynth();
+        toast(card ? `Załadowano tajną kartę (DEMO)` : "Załadowano utwór (DEMO)", "ok");
+        return;
+      }
+
+      // SPOTIFY CONNECT MODE
+      try {
+        let trackObj = null;
+        if (!trackId) {
+          if (!searchQuery) throw new Error("Brak zapytania do wyszukania utworu.");
+          $("playback-status").textContent = "Wyszukiwanie utworu w Spotify...";
+          trackObj = await searchSpotifyTrack(searchQuery, card);
+          if (!trackObj?.uri) {
+            toast("Nie znaleziono tego utworu w Spotify.", "err");
+            $("playback-status").textContent = "Nie znaleziono utworu";
+            return;
+          }
+          trackId = trackObj.id;
+          state.current.spotifyId = trackId;
+          state.current.spotifyUri = trackObj.uri;
+          // Cache match for instant playback next time!
+          if (card?.id) {
+            state.uriCache[card.id] = trackObj.uri;
+            lsSetJson(STORAGE_KEYS.uriCache, state.uriCache);
+            updateDeckStats();
+          }
+        } else {
+          // Fetch metadata silently into memory for later Reveal (never shown yet!)
+          spFetch(`/tracks/${trackId}`).then(t => {
+            if (state.current && state.current.spotifyId === trackId) {
+              state.current.spotifyMeta = t;
+              if (typeof t.duration_ms === "number") {
+                state.durationMs = t.duration_ms;
+                updateProgressUI();
+              }
+            }
+          }).catch(() => {});
+        }
+
+        if (trackObj) {
+          state.current.spotifyMeta = trackObj;
+          if (typeof trackObj.duration_ms === "number") state.durationMs = trackObj.duration_ms;
+        }
+
+        const devId = await pickTargetDeviceId();
+        const qDev = devId ? `?device_id=${encodeURIComponent(devId)}` : "";
+        await spFetch(`/me/player/play${qDev}`, {
+          method: "PUT",
+          body: JSON.stringify({ uris: [state.current.spotifyUri] })
+        });
+        state.isPlaying = true;
+        $("playback-status").textContent = "Gra na Spotify (tytuł ukryty)";
+        updatePilotUI();
+        startSpotifyPolling();
+        toast("Odtwarzanie rozpoczęte! Bez spoilerów.", "ok");
+      } catch (e) {
+        state.isPlaying = false;
+        const msg = explainSpotifyError(e);
+        $("playback-status").textContent = "Błąd odtwarzania";
+        showPilotBanner(msg);
+        toast(msg, "err");
+        updatePilotUI();
+      }
+    }
+
+    async function togglePlayPause() {
+      if (!state.current) return;
+      if (state.mode === "demo") {
+        if (state.isPlaying) {
+          state.isPlaying = false;
+          stopDemoSynth();
+        } else {
+          if (state.positionMs >= state.durationMs) state.positionMs = 0;
+          state.isPlaying = true;
+          startDemoSynth();
+        }
+        updatePilotUI();
+        return;
+      }
+
+      try {
+        const devId = await pickTargetDeviceId();
+        const qDev = devId ? `?device_id=${encodeURIComponent(devId)}` : "";
+        if (state.isPlaying) {
+          await spFetch(`/me/player/pause${qDev}`, { method: "PUT" });
+          state.isPlaying = false;
+        } else {
+          await spFetch(`/me/player/play${qDev}`, { method: "PUT" });
+          state.isPlaying = true;
+        }
+        hidePilotBanner();
+        updatePilotUI();
+      } catch (e) {
+        const msg = explainSpotifyError(e);
+        showPilotBanner(msg);
+        toast(msg, "err");
+      }
+    }
+
+    async function seekRelative(deltaMs) {
+      if (!state.current) return;
+      const target = Math.max(0, Math.min(state.durationMs, state.positionMs + deltaMs));
+      await seekAbsolute(target);
+    }
+
+    async function seekAbsolute(targetMs) {
+      if (!state.current) return;
+      state.positionMs = Math.max(0, Math.min(state.durationMs, Math.round(targetMs)));
+      updateProgressUI();
+      if (state.mode === "demo") {
+        demoStartWall = Date.now() - state.positionMs;
+        return;
+      }
+      try {
+        const devId = await pickTargetDeviceId();
+        const params = new URLSearchParams({ position_ms: String(state.positionMs) });
+        if (devId) params.set("device_id", devId);
+        await spFetch(`/me/player/seek?${params.toString()}`, { method: "PUT" });
+      } catch (e) {
+        toast(explainSpotifyError(e), "err");
+      }
+    }
+
+    let volDebounce = null;
+    function setVolume(val) {
+      state.volume = Math.max(0, Math.min(100, Number(val)));
+      $("vol-label").textContent = `${state.volume}%`;
+      lsSet(STORAGE_KEYS.volume, String(state.volume));
+      if (state.mode === "demo") {
+        if (demoGain && audioCtx) {
+          try { demoGain.gain.setTargetAtTime((state.volume / 100) * 0.16, audioCtx.currentTime, 0.04); } catch {}
+        }
+        return;
+      }
+      clearTimeout(volDebounce);
+      volDebounce = setTimeout(async () => {
+        if (!state.token) return;
+        try {
+          const devId = await pickTargetDeviceId();
+          const params = new URLSearchParams({ volume_percent: String(state.volume) });
+          if (devId) params.set("device_id", devId);
+          await spFetch(`/me/player/volume?${params.toString()}`, { method: "PUT" });
+        } catch {}
+      }, 180);
+    }
+
+    function revealCurrentCard() {
+      if (!state.current) return;
+      state.revealed = true;
+      setRoundTimer(0);
+      addCurrentToHistory();
+      updatePilotUI();
+      if (navigator.vibrate) navigator.vibrate(40);
+    }
+
+    function addCurrentToHistory() {
+      const cur = state.current;
+      if (!cur) return;
+      const meta = cur.spotifyMeta;
+      const card = cur.card;
+      const yearSp = meta?.album?.release_date ? parseInt(meta.album.release_date.slice(0, 4), 10) : null;
+      const entryId = card ? card.id : (cur.spotifyId ? `SP-${cur.spotifyId.slice(0, 6)}` : `CARD-${Date.now()}`);
+      const entry = {
+        id: entryId,
+        artist: card ? card.artist : (meta?.artists?.map(a => a.name).join(", ") || "Nieznany wykonawca"),
+        title: card ? card.title : (meta?.name || "Nieznany tytuł"),
+        year: card ? card.year : yearSp,
+        region: card?.region || "",
+        diff: card?.diff || "",
+        spotifyId: cur.spotifyId || "",
+        playedAt: Date.now()
+      };
+      // Deduplicate by id, put newest first
+      state.history = [entry, ...state.history.filter(h => h.id !== entry.id)];
+      lsSetJson(STORAGE_KEYS.history, state.history);
+      updateDeckStats();
+      renderHistory();
+    }
+
+    // ---------- UI Rendering ----------
+    function showPilotBanner(msg) {
+      const el = $("pilot-spotify-banner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function hidePilotBanner() {
+      $("pilot-spotify-banner").classList.add("hidden");
+    }
+
+    function setSpotifyStatusMsg(msg, kind = "") {
+      const el = $("sp-status-msg");
+      if (!msg) { el.classList.add("hidden"); return; }
+      el.textContent = msg;
+      el.className = "alert-box" + (kind ? " " + kind : "");
+    }
+
+    function updateProgressUI() {
+      const pct = state.durationMs > 0 ? Math.min(100, (state.positionMs / state.durationMs) * 100) : 0;
+      const fill = $("progress-fill");
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle("sp", state.mode === "spotify");
+      $("time-cur").textContent = fmtTime(state.positionMs);
+      $("time-dur").textContent = fmtTime(state.durationMs);
+    }
+
+    function updateVinylPlayingClass() {
+      $("vinyl-wrap").classList.toggle("playing", !!state.isPlaying);
+      $("btn-play").textContent = state.isPlaying ? "⏸" : "▶";
+    }
+
+    function updatePilotUI() {
+      const cur = state.current;
+      const badge = $("card-code-badge");
+      const playBtn = $("btn-play");
+
+      playBtn.classList.toggle("sp", state.mode === "spotify");
+      $("btn-play").disabled = !cur;
+      $("btn-back15").disabled = !cur;
+      $("btn-fwd15").disabled = !cur;
+      $("btn-reveal").disabled = !cur;
+      updateVinylPlayingClass();
+      updateProgressUI();
+
+      if (!cur) {
+        badge.textContent = "BRAK KARTY";
+        badge.className = "card-badge idle";
+        $("secret-area").classList.remove("hidden");
+        $("reveal-area").classList.add("hidden");
+        $("secret-title").textContent = "Zeskanuj lub wylosuj kartę";
+        $("secret-sub").textContent = "Tytuł, wykonawca i rok są ukryte do odkrycia.";
+        $("vinyl-qmark").textContent = "?";
+        $("vinyl-lbl").textContent = "TAJNY UTWÓR";
+        $("btn-reveal").textContent = "👁 Odkryj kartę";
+        $("playback-status").textContent = state.mode === "spotify" ? "Spotify gotowe" : "Tryb DEMO gotowy";
+        return;
+      }
+
+      // Note: Do NOT show card.id before reveal if user worries about memorizing codes,
+      // show neutral "KARTA ZAKRYTA" on pilot until reveal!
+      badge.textContent = state.revealed ? cur.labelCode : "KARTA ZAKRYTA";
+      badge.className = "card-badge";
+
+      if (!state.revealed) {
+        $("secret-area").classList.remove("hidden");
+        $("reveal-area").classList.add("hidden");
+        $("vinyl-qmark").textContent = "?";
+        $("vinyl-lbl").textContent = state.isPlaying ? "ODTWARZANIE" : "PAUZA";
+        $("secret-title").textContent = state.isPlaying ? "Słuchaj i układaj na osi..." : "Utwór zatrzymany";
+        $("secret-sub").textContent = state.mode === "spotify"
+          ? "Odtwarzanie przez Spotify Connect (ukryte)"
+          : "Symulowany riff rockowy (Tryb DEMO)";
+        $("btn-reveal").textContent = "👁 Odkryj kartę";
+        if (state.mode === "demo") {
+          $("playback-status").textContent = state.isPlaying ? "Gra DEMO" : "Pauza DEMO";
+        }
+      } else {
+        $("secret-area").classList.add("hidden");
+        $("reveal-area").classList.remove("hidden");
+        $("btn-reveal").textContent = "✓ Karta odkryta — wylosuj lub zeskanuj następną";
+
+        const card = cur.card;
+        const meta = cur.spotifyMeta;
+        const spYear = meta?.album?.release_date ? parseInt(meta.album.release_date.slice(0, 4), 10) : null;
+        const displayYear = card ? card.year : spYear;
+        const displayArtist = card ? card.artist : (meta?.artists?.map(a => a.name).join(", ") || "Nieznany wykonawca");
+        const displayTitle = card ? card.title : (meta?.name || "Nieznany tytuł");
+
+        $("rev-code").textContent = cur.labelCode;
+        $("rev-year").textContent = displayYear || "????";
+        $("rev-decade").textContent = card?.decade || (displayYear ? `${Math.floor(displayYear / 10) * 10}s` : "—");
+        $("rev-artist").textContent = displayArtist;
+        $("rev-title").textContent = displayTitle;
+
+        const chips = [];
+        if (card?.diff) {
+          const cls = card.diff === "Łatwy" ? "easy" : (card.diff === "Średni" ? "med" : "hard");
+          chips.push(`<span class="chip ${cls}">${escapeHtml(card.diff)}</span>`);
+        }
+        if (card?.region) chips.push(`<span class="chip">${escapeHtml(card.region)}</span>`);
+        if (card?.genre) chips.push(`<span class="chip">${escapeHtml(card.genre)}</span>`);
+        chips.push(`<span class="chip">${card ? "Rok: baza v3 (singiel)" : "Rok: Spotify"}</span>`);
+        $("rev-chips").innerHTML = chips.join("");
+
+        const noteEl = $("rev-note");
+        if (card?.note) {
+          noteEl.textContent = `ℹ️ ${card.note}`;
+          noteEl.classList.remove("hidden");
+        } else {
+          noteEl.classList.add("hidden");
+        }
+
+        const warnEl = $("rev-warn");
+        if (card && spYear && card.year && spYear !== card.year) {
+          warnEl.textContent = `⚠️ Na Spotify widnieje rok ${spYear} (np. reedycja/remaster) — w bazie singli obowiązuje ${card.year}.`;
+          warnEl.classList.remove("hidden");
+        } else if (!card && spYear) {
+          warnEl.textContent = `Uwaga: utworu nie ma w bazie v3 — rok ${spYear} pobrano ze Spotify (może dotyczyć remastera).`;
+          warnEl.classList.remove("hidden");
+        } else {
+          warnEl.classList.add("hidden");
+        }
+
+        const openLink = $("rev-open-spotify");
+        if (cur.spotifyId) {
+          openLink.href = `https://open.spotify.com/track/${cur.spotifyId}`;
+        } else {
+          openLink.href = `https://open.spotify.com/search/${encodeURIComponent(`${displayArtist} ${displayTitle}`)}`;
+        }
+      }
+    }
+
+    function updateSpotifyAuthUI() {
+      const hasToken = !!state.token?.access_token;
+      const badge = $("sp-auth-badge");
+      const logoutBtn = $("btn-sp-logout");
+      const loginBtn = $("btn-sp-login");
+
+      if (hasToken) {
+        badge.textContent = "Połączony";
+        badge.className = "chip easy";
+        logoutBtn.disabled = false;
+        loginBtn.textContent = "Odśwież logowanie";
+      } else {
+        badge.textContent = "Niepołączony";
+        badge.className = "chip";
+        logoutBtn.disabled = true;
+        loginBtn.textContent = "Połącz ze Spotify";
+      }
+
+      const pill = $("mode-pill");
+      const pillText = $("mode-pill-text");
+      if (state.mode === "spotify") {
+        if (hasToken) {
+          pill.className = "mode-pill spotify-on";
+          pillText.textContent = "SPOTIFY";
+        } else {
+          pill.className = "mode-pill spotify-warn";
+          pillText.textContent = "SPOTIFY (!)";
+        }
+      } else {
+        pill.className = "mode-pill";
+        pillText.textContent = "DEMO";
+      }
+    }
+
+    function setMode(newMode) {
+      if (state.mode === newMode) return;
+      stopDemoSynth();
+      stopSpotifyPolling();
+      state.isPlaying = false;
+      state.mode = newMode;
+      lsSet(STORAGE_KEYS.mode, newMode);
+      hidePilotBanner();
+
+      $("seg-demo").classList.toggle("active", newMode === "demo");
+      $("seg-spotify").classList.toggle("active", newMode === "spotify");
+      $("seg-spotify").classList.toggle("sp-tab", newMode === "spotify");
+      $("spotify-panel").classList.toggle("hidden", newMode !== "spotify");
+
+      $("mode-desc").innerHTML = newMode === "demo"
+        ? `<strong>Tryb DEMO</strong> działa od razu bez internetu i konta Spotify — gra rockowy riff z syntezatora (Web Audio API), żeby przetestować karty, losowanie i odkrywanie.`
+        : `<strong>Spotify Connect</strong> odtwarza pełne utwory na Twojej aplikacji Spotify (Premium) bez pokazywania tytułu i okładki na ekranie.`;
+
+      updateSpotifyAuthUI();
+      updatePilotUI();
+    }
+
+    function updateDeckStats() {
+      const total = state.deck.length;
+      const pool = getFilteredPool();
+      const played = getPlayedIdSet();
+      const left = pool.filter(c => !played.has(c.id)).length;
+      $("stat-total").textContent = total;
+      $("stat-pool").textContent = pool.length;
+      $("stat-left").textContent = left;
+      $("deck-subtitle").textContent = `Hister-rock · ${total} utworów`;
+      $("deck-source-lbl").textContent = state.deckSource;
+
+      let matched = 0;
+      for (const c of state.deck) {
+        if (extractTrackId(getSavedSpotifyUri(c))) matched++;
+      }
+      $("matched-count-hint").textContent = `Bezpośrednie linki Spotify w bazie: ${matched} / ${total} (reszta wyszukiwana automatycznie).`;
+    }
+
+    function renderHistory() {
+      const q = normalizeText($("hist-search").value);
+      const list = state.history.filter(h => {
+        if (!q) return true;
+        return normalizeText(`${h.id} ${h.artist} ${h.title} ${h.year || ""}`).includes(q);
+      });
+      $("hist-count").textContent = state.history.length;
+      const box = $("history-list");
+      if (!list.length) {
+        box.innerHTML = `<div class="hint" style="text-align:center;padding:18px 8px;">${state.history.length ? "Brak wyników wyszukiwania." : "Brak zagranych kart. Odkryj pierwszą kartę w zakładce Pilot!"}</div>`;
+        return;
+      }
+      box.innerHTML = list.map(h => `
+        <div class="hist-item">
+          <div class="hist-year">${h.year || "?"}</div>
+          <div class="hist-meta">
+            <div class="hist-title">${escapeHtml(h.title)}</div>
+            <div class="hist-artist">${escapeHtml(h.artist)} · <span class="mono">${escapeHtml(h.id)}</span></div>
+          </div>
+          <div class="hist-actions">
+            <button class="icon-btn" type="button" data-replay="${escapeHtml(h.id)}" title="Zagraj ponownie">▶</button>
+            <button class="icon-btn" type="button" data-del="${escapeHtml(h.id)}" title="Usuń z historii">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ---------- QR Scanner ----------
+    async function startCamera() {
+      if (state.qrRunning) return;
+      if (typeof Html5Qrcode === "undefined") {
+        $("scan-lib-status").textContent = "Offline / brak biblioteki QR";
+        toast("Nie udało się załadować skanera QR (sprawdź internet) — użyj pola ręcznego.", "err");
+        return;
+      }
+      $("scanner-placeholder").classList.add("hidden");
+      try {
+        if (!state.qrScanner) state.qrScanner = new Html5Qrcode("qr-reader");
+        await state.qrScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          onQrDecoded,
+          () => {}
+        );
+        state.qrRunning = true;
+        $("btn-cam-start").disabled = true;
+        $("btn-cam-stop").disabled = false;
+        $("scan-lib-status").textContent = "Kamera aktywna";
+      } catch (e) {
+        $("scanner-placeholder").classList.remove("hidden");
+        $("scan-lib-status").textContent = "Błąd kamery";
+        toast("Brak dostępu do kamery (wymagane HTTPS i zgoda przeglądarki).", "err");
+      }
+    }
+
+    async function stopCamera() {
+      if (!state.qrScanner || !state.qrRunning) return;
+      try { await state.qrScanner.stop(); } catch {}
+      state.qrRunning = false;
+      $("btn-cam-start").disabled = false;
+      $("btn-cam-stop").disabled = true;
+      $("scanner-placeholder").classList.remove("hidden");
+      $("scan-lib-status").textContent = "";
+    }
+
+    async function onQrDecoded(decodedText) {
+      const now = Date.now();
+      if (decodedText === state.lastScanText && now - state.lastScanAt < 2500) return;
+      state.lastScanText = decodedText;
+      state.lastScanAt = now;
+      beep(980, 0.08);
+      if (navigator.vibrate) navigator.vibrate(70);
+      await stopCamera();
+      handleQrOrTextInput(decodedText);
+    }
+
+    // ---------- Import / Export ----------
+    function parseCsvLine(line, sep) {
+      const out = [];
+      let cur = "";
+      let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === sep && !inQ) {
+          out.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function parseImportedDeck(text, fileName) {
+      const trimmed = text.trim();
+      if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+        const parsed = JSON.parse(trimmed);
+        const arr = Array.isArray(parsed) ? parsed : (parsed.songs || parsed.deck || []);
+        return arr.map(item => ({
+          id: String(item.id || item["Kod karty"] || "").trim(),
+          artist: String(item.artist || item["Wykonawca"] || "").trim(),
+          title: String(item.title || item["Tytuł utworu"] || item["Tytuł"] || "").trim(),
+          year: Number(item.year || item["Rok wydania"] || item["Rok"] || 0) || null,
+          region: String(item.region || item["Region"] || "").trim(),
+          genre: String(item.genre || item["Kategoria / Podgatunek"] || item["Kategoria"] || "").trim(),
+          diff: String(item.diff || item["Poziom trudności"] || "").trim(),
+          note: String(item.note || item["Uwagi (album / singiel)"] || "").trim(),
+          decade: String(item.decade || "").trim(),
+          spotifyUri: String(item.spotifyUri || item["Track URI"] || item.link || item["Link (Spotify / YouTube)"] || "").trim()
+        })).filter(x => x.id || (x.artist && x.title));
+      }
+
+      // CSV (handles both ; and , — Polish Excel friendly!)
+      const lines = trimmed.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) throw new Error("Plik CSV jest za krótki.");
+      const sep = (lines[0].split(";").length > lines[0].split(",").length) ? ";" : ",";
+      const headers = parseCsvLine(lines[0], sep).map(h => normalizeText(h));
+      const idx = (...keys) => headers.findIndex(h => keys.some(k => h.includes(normalizeText(k))));
+
+      const iId = idx("kod karty", "id", "kod");
+      const iArtist = idx("wykonawca", "artist");
+      const iTitle = idx("tytul", "track name", "title");
+      const iYear = idx("rok", "year", "release date");
+      const iRegion = idx("region");
+      const iGenre = idx("kategoria", "genre");
+      const iDiff = idx("poziom trudnosci", "diff");
+      const iNote = idx("uwagi", "note");
+      const iLink = idx("track uri", "spotify", "link", "uri");
+
+      const out = [];
+      for (let r = 1; r < lines.length; r++) {
+        const cols = parseCsvLine(lines[r], sep);
+        const rawYear = iYear >= 0 ? cols[iYear] : "";
+        const ym = String(rawYear || "").match(/\d{4}/);
+        const rawLink = iLink >= 0 ? (cols[iLink] || "") : "";
+        const tid = extractTrackId(rawLink);
+        out.push({
+          id: iId >= 0 ? String(cols[iId] || "").trim() : `C-${String(r).padStart(3, "0")}`,
+          artist: iArtist >= 0 ? String(cols[iArtist] || "").trim() : "",
+          title: iTitle >= 0 ? String(cols[iTitle] || "").trim() : "",
+          year: ym ? Number(ym[0]) : null,
+          region: iRegion >= 0 ? String(cols[iRegion] || "").trim() : "",
+          genre: iGenre >= 0 ? String(cols[iGenre] || "").trim() : "",
+          diff: iDiff >= 0 ? String(cols[iDiff] || "").trim() : "",
+          note: iNote >= 0 ? String(cols[iNote] || "").trim() : "",
+          decade: ym ? `${Math.floor(Number(ym[0]) / 10) * 10}s` : "",
+          spotifyUri: tid ? `spotify:track:${tid}` : ""
+        });
+      }
+      return out.filter(x => x.artist || x.title || x.spotifyUri);
+    }
+
+    function handleImportFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const items = parseImportedDeck(String(reader.result || ""), file.name);
+          if (!items.length) throw new Error("Nie znaleziono żadnych poprawnych wpisów.");
+
+          if (state.importMode === "merge") {
+            let updated = 0;
+            for (const imp of items) {
+              const tid = extractTrackId(imp.spotifyUri);
+              if (!tid) continue;
+              let target = imp.id ? findCardById(imp.id) : null;
+              if (!target && (imp.artist || imp.title)) {
+                target = findCardByQuery(`${imp.artist} ${imp.title}`);
+              }
+              if (target) {
+                const uri = `spotify:track:${tid}`;
+                target.spotifyUri = uri;
+                state.uriCache[target.id] = uri;
+                updated++;
+              }
+            }
+            lsSetJson(STORAGE_KEYS.deck, state.deck);
+            lsSetJson(STORAGE_KEYS.uriCache, state.uriCache);
+            updateDeckStats();
+            toast(`Dograno ${updated} bezpośrednich linków Spotify!`, "ok");
+          } else {
+            state.deck = items;
+            state.deckSource = file.name.slice(0, 18);
+            lsSetJson(STORAGE_KEYS.deck, state.deck);
+            lsSet(STORAGE_KEYS.deckSource, state.deckSource);
+            updateDeckStats();
+            toast(`Wczytano nową bazę: ${items.length} utworów.`, "ok");
+          }
+        } catch (e) {
+          toast(`Błąd importu: ${e.message}`, "err");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function exportDeckJson() {
+      const out = state.deck.map(c => ({
+        ...c,
+        spotifyUri: getSavedSpotifyUri(c) || ""
+      }));
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "hister-rock-deck.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast("Wyeksportowano hister-rock-deck.json", "ok");
+    }
+
+    // ---------- Navigation ----------
+    function switchTab(name) {
+      if (state.tab === "scan" && name !== "scan") stopCamera();
+      state.tab = name;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      $(`view-${name}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      if (name === "history") renderHistory();
+      if (name === "settings") {
+        updateDeckStats();
+        updateSpotifyAuthUI();
+      }
+    }
+
+    // ---------- Wire Events ----------
+    function bindEvents() {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      $("mode-pill").addEventListener("click", () => switchTab("settings"));
+      $("btn-go-scan").addEventListener("click", () => {
+        switchTab("scan");
+        startCamera();
+      });
+      $("btn-draw").addEventListener("click", drawRandomCard);
+      $("btn-play").addEventListener("click", togglePlayPause);
+      $("btn-back15").addEventListener("click", () => seekRelative(-15000));
+      $("btn-fwd15").addEventListener("click", () => seekRelative(15000));
+      $("btn-reveal").addEventListener("click", () => {
+        if (!state.revealed) revealCurrentCard();
+        else drawRandomCard();
+      });
+      $("btn-hide-again").addEventListener("click", () => {
+        state.revealed = false;
+        updatePilotUI();
+      });
+      $("progress-track").addEventListener("click", (ev) => {
+        if (!state.current) return;
+        const rect = ev.currentTarget.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+        seekAbsolute(frac * state.durationMs);
+      });
+      $("vol-slider").addEventListener("input", (e) => setVolume(e.target.value));
+      document.querySelectorAll(".timer-chip").forEach(btn => {
+        btn.addEventListener("click", () => setRoundTimer(Number(btn.dataset.timer)));
+      });
+
+      // Scanner
+      $("btn-cam-start").addEventListener("click", startCamera);
+      $("btn-cam-stop").addEventListener("click", stopCamera);
+      $("btn-manual-go").addEventListener("click", () => {
+        const val = $("manual-input").value.trim();
+        $("manual-input").value = "";
+        handleQrOrTextInput(val);
+      });
+      $("manual-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") $("btn-manual-go").click();
+      });
+
+      // Mode & Spotify
+      $("seg-demo").addEventListener("click", () => setMode("demo"));
+      $("seg-spotify").addEventListener("click", () => setMode("spotify"));
+      $("btn-copy-uri").addEventListener("click", async () => {
+        const ok = await copyText($("sp-redirect-uri").value.trim());
+        toast(ok ? "Skopiowano Redirect URI!" : "Zaznacz i skopiuj adres ręcznie.", ok ? "ok" : "err");
+      });
+      $("btn-sp-login").addEventListener("click", startSpotifyLogin);
+      $("btn-sp-logout").addEventListener("click", logoutSpotify);
+      $("btn-refresh-devices").addEventListener("click", () => refreshDevices(false));
+      $("sp-device-select").addEventListener("change", (e) => {
+        state.deviceId = e.target.value;
+        lsSet(STORAGE_KEYS.deviceId, state.deviceId);
+        toast("Zapisano wybrane urządzenie.");
+      });
+
+      // Deck Filters & Import
+      $("filter-diff").addEventListener("change", (e) => {
+        state.filterDiff = e.target.value;
+        lsSet(STORAGE_KEYS.filterDiff, state.filterDiff);
+        updateDeckStats();
+      });
+      $("filter-region").addEventListener("change", (e) => {
+        state.filterRegion = e.target.value;
+        lsSet(STORAGE_KEYS.filterRegion, state.filterRegion);
+        updateDeckStats();
+      });
+      $("btn-import-merge").addEventListener("click", () => {
+        state.importMode = "merge";
+        $("file-import").click();
+      });
+      $("btn-import-replace").addEventListener("click", () => {
+        state.importMode = "replace";
+        $("file-import").click();
+      });
+      $("file-import").addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (f) handleImportFile(f);
+        e.target.value = "";
+      });
+      $("btn-export-deck").addEventListener("click", exportDeckJson);
+      $("btn-reset-deck").addEventListener("click", () => {
+        if (!confirm("Przywrócić wbudowaną bazę 400 utworów v3?")) return;
+        state.deck = DEFAULT_DECK.map(i => ({ ...i }));
+        state.deckSource = "Wbudowana v3";
+        lsDel(STORAGE_KEYS.deck);
+        lsDel(STORAGE_KEYS.deckSource);
+        updateDeckStats();
+        toast("Przywrócono bazę 400 utworów v3.", "ok");
+      });
+
+      // History
+      $("hist-search").addEventListener("input", renderHistory);
+      $("history-list").addEventListener("click", (e) => {
+        const replayBtn = e.target.closest("[data-replay]");
+        if (replayBtn) {
+          handleQrOrTextInput(replayBtn.dataset.replay);
+          return;
+        }
+        const delBtn = e.target.closest("[data-del]");
+        if (delBtn) {
+          const id = delBtn.dataset.del;
+          state.history = state.history.filter(h => h.id !== id);
+          lsSetJson(STORAGE_KEYS.history, state.history);
+          renderHistory();
+          updateDeckStats();
+        }
+      });
+      $("btn-hist-export").addEventListener("click", async () => {
+        const txt = state.history.map(h => `${h.year || "?"} | ${h.artist} — ${h.title} (${h.id})`).join("\n");
+        const ok = await copyText(txt || "Brak historii");
+        toast(ok ? "Skopiowano historię do schowka." : "Nie udało się skopiować.", ok ? "ok" : "err");
+      });
+      $("btn-hist-clear").addEventListener("click", () => {
+        if (!confirm("Wyczyścić całą historię zagranych kart?")) return;
+        state.history = [];
+        lsSetJson(STORAGE_KEYS.history, []);
+        renderHistory();
+        updateDeckStats();
+        toast("Historia wyczyszczona.");
+      });
+
+      // Stop camera when tab goes background
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && state.qrRunning) stopCamera();
+      });
+    }
+
+    // ---------- Init ----------
+    async function init() {
+      $("sp-client-id").value = lsGet(STORAGE_KEYS.clientId) || "";
+      $("sp-redirect-uri").value = lsGet(STORAGE_KEYS.redirectUri) || defaultRedirectUri();
+      $("filter-diff").value = state.filterDiff;
+      $("filter-region").value = state.filterRegion;
+      $("vol-slider").value = String(state.volume);
+      $("vol-label").textContent = `${state.volume}%`;
+
+      // Apply saved mode UI cleanly
+      const savedMode = state.mode;
+      state.mode = "";
+      setMode(savedMode);
+
+      bindEvents();
+      updateDeckStats();
+      renderHistory();
+
+      // Handle OAuth callback first
+      const wasCallback = await handleOAuthCallbackIfPresent();
+      if (!wasCallback) {
+        if (state.token?.access_token) refreshDevices(true);
+        // Check deep-link ?id= or ?card= or ?track=
+        const sp = new URLSearchParams(window.location.search);
+        const deep = sp.get("track") || sp.get("id") || sp.get("card");
+        if (deep) {
+          handleQrOrTextInput(deep);
+        }
+      }
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
